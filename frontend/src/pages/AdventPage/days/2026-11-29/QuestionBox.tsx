@@ -108,7 +108,7 @@ export const QuestionBox = ({
           ? remainingMs === 0
             ? 'Svaret ble sendt i tide. Venter på serveren…'
             : 'Sjekker svaret…'
-          : requestError ?? (wrongAttempts > 0 ? 'Ikke treff. 0 lodd. Prøv igjen før tiden går ut!' : 'Du kan prøve flere ganger innen 10 sekunder.')}
+          : requestError ?? (wrongAttempts > 0 ? 'Ikke treff. 0 lodd. Prøv igjen før tiden går ut!' : 'Sjeldne svar gir flere lodd!')}
       </p>
     </div>
   );
