@@ -1,5 +1,5 @@
 import { get } from '@vercel/blob';
-import { normalizeWord } from '../src/pages/AdventPage/days/2026-12-09/logic';
+import { normalizeWord } from '../src/pages/AdventPage/days/2026-12-09/logic.js';
 
 export const DODLE_WORDS_PATH = 'dodle/words/words.json';
 

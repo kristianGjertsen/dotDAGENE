@@ -1,4 +1,4 @@
-import type { AnswerResult } from './answerApi';
+import type { AnswerResult } from './answerApi.js';
 
 // These IDs are sent to Vercel to select the correct word list.
 export const questions = [

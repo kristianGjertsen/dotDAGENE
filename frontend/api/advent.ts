@@ -1,5 +1,5 @@
-import entries from '../content/advent.json';
-import type { AdventEntry } from '../src/pages/AdventPage/types';
+import entries from '../content/advent.json' with { type: 'json' };
+import type { AdventEntry } from '../src/pages/AdventPage/types.js';
 
 // Draft content stays on the server, including after its calendar date.
 export function publicEntries(source = entries): AdventEntry[] {

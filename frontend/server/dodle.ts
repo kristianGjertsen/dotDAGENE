@@ -6,14 +6,14 @@ import {
   randomInt,
   randomUUID,
 } from 'node:crypto';
-import { loadDodleWords, parseDodleWords } from './dodleWords';
-import { isValidWord } from './dictionary';
-import { normalizeMobile } from '../src/pages/AdventPage/days/2026-12-09/mobile';
+import { loadDodleWords, parseDodleWords } from './dodleWords.js';
+import { isValidWord } from './dictionary.js';
+import { normalizeMobile } from '../src/pages/AdventPage/days/2026-12-09/mobile.js';
 import {
   MAX_ATTEMPTS,
   normalizeWord,
   scoreGuess,
-} from '../src/pages/AdventPage/days/2026-12-09/logic';
+} from '../src/pages/AdventPage/days/2026-12-09/logic.js';
 
 export interface Game {
   id: string;

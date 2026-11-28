@@ -3,8 +3,8 @@ import {
   saveCompletion,
   hasDotillionParticipation,
   type DotillionCompletion,
-} from './dodle';
-import { validateParticipant } from '../src/pages/AdventPage/days/2026-11-29/dotillionGame';
+} from './dodle.js';
+import { validateParticipant } from '../src/pages/AdventPage/days/2026-11-29/dotillionGame.js';
 
 interface ApiResponse {
   setHeader(name: string, value: string): void;
