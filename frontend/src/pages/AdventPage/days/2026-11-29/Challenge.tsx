@@ -220,8 +220,8 @@ export const Challenge = () => {
               <p role="status" className="mt-4 text-sm">
                 {practice ? 'Dette var en øvingsrunde. Resultatet du allerede har sendt inn er uendret.' : saveStatus === 'saved' ? 'Loddene dine er registrert. Lykke til i trekningen!'
                   : saveStatus === 'duplicate' ? 'Dette mobilnummeret har allerede deltatt. Det første resultatet er beholdt.'
-                  : saveStatus === 'error' ? 'Resultatet ble ikke lagret. Kunne ikke kontakte serveren.'
-                    : 'Sender inn resultatet …'}
+                    : saveStatus === 'error' ? 'Resultatet ble ikke lagret. Kunne ikke kontakte serveren.'
+                      : 'Sender inn resultatet …'}
               </p>
             </div>
           ) : game.phase === 'idle' ? (
@@ -233,8 +233,13 @@ export const Challenge = () => {
                 setPractice(participationStatus === 'existing');
                 dispatch({ type: 'start', name, mobile });
               }}>
-                <p className="mb-3 text-sm">Fyll inn navn og mobilnummer for å starte. Kun én innsending per mobilnummer; det første resultatet teller.</p>
-                <p className="mb-3 rounded-lg bg-green-50 p-3 text-sm font-semibold">Vanlig riktig svar: 1 lodd · Rare (sjeldent): 3 lodd · one-in-a-dotillion: 6 lodd. Feil svar eller utløpt tid: 0 lodd. Maks 24 lodd.</p>
+                <p className=" text-sm">Fyll inn navn og mobilnummer for å starte. Kun det første resultatet teller.</p>
+                <p className=" rounded-lg text-xl font-semibold">Bedre svar gir flere lodd</p>
+                <p className=" rounded-lg  text-sm font-semibold">Vanlig riktig svar: 1 lodd</p>
+                <p className=" rounded-lg  text-sm font-semibold">Rare : 3 lodd </p>
+                <p className=" rounded-lg text-sm font-semibold">one-in-a-dotillion: 6 lodd</p>
+                <p className=" rounded-lg pb-4 text-sm font-semibold">Ingen svar : 0 lodd. </p>
+
                 <label htmlFor="dotillion-name" className="mb-1 block font-semibold">Navn</label>
                 <input
                   id="dotillion-name" name="name" type="text" autoComplete="name"
@@ -252,7 +257,7 @@ export const Challenge = () => {
                 <p role="status" className="mt-3 text-sm font-semibold">
                   {participationStatus === 'existing' ? 'Resultatet ditt er allerede sendt inn. Du kan prøve på nytt, men det endrer ikke resultatet ditt i konkurransen.'
                     : participationStatus === 'error' ? 'Kunne ikke sjekke tidligere deltakelse. Prøv igjen.'
-                    : normalizedMobile && !participationStatus ? 'Sjekker tidligere deltakelse …' : ''}
+                      : normalizedMobile && !participationStatus ? 'Sjekker tidligere deltakelse …' : ''}
                 </p>
                 {participationStatus === 'error' && <button type="button" className="mt-2 underline" onClick={() => { setParticipation(null); setStatusAttempt(value => value + 1); }}>Sjekk på nytt</button>}
                 <button type="submit" disabled={!canStart} className="mt-4 w-full rounded bg-green-800 px-5 py-2 font-bold text-white hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-50">{participationStatus === 'existing' ? 'Spill igjen' : 'Start spillet'}</button>

@@ -89,7 +89,7 @@ export const AdventPopup = ({
           <h2 id="package-title">
             Åpner {day}. {month}
           </h2>
-          <p id="package-description">Denne pakken er ikke åpen ennå</p>
+          <p id="package-description">Ikke åpen ennå</p>
         </div>
       ) : view === 'challenge' && canStart && Challenge ? (
         <Challenge
