@@ -1,9 +1,9 @@
 [
   {
     "date": "2026-11-29",
-    "status": "coming",
-    "title": "Dodle – gjett juleordet",
-    "description": "Skriv inn navnet ditt og gjett juleordet på seks forsøk. Grønne bokstaver står riktig, gule finnes et annet sted i ordet, og grå er ikke med. Klarer du ordet, kan du sende inn at du har fullført og bli med i konkurransen.",
+    "status": "published",
+    "title": "dotillion",
+    "description": "Svar på fire julespørsmål og samle lodd til konkurransen! Vanlig riktig svar gir 1 lodd, rare (sjeldent) gir 3 og krillion gir 6. Du kan få opptil 24 lodd. Det første innsendte resultatet teller; senere runder er kun for moro skyld.",
     "link": "",
     "linkLabel": "Delta her"
   },
@@ -25,9 +25,9 @@
   },
   {
     "date": "2026-12-09",
-    "status": "published",
-    "title": "dotillion",
-    "description": "dotillion",
+    "status": "coming",
+    "title": "Dodle – gjett juleordet",
+    "description": "Skriv inn navnet ditt og gjett juleordet på seks forsøk. Grønne bokstaver står riktig, gule finnes et annet sted i ordet, og grå er ikke med. Klarer du ordet, kan du sende inn at du har fullført og bli med i konkurransen.",
     "link": "",
     "linkLabel": "Delta her"
   },

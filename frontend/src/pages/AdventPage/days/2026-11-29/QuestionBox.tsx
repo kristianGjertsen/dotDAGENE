@@ -4,6 +4,8 @@ import { normalizeAnswer, QUESTION_DURATION_MS } from './dotillionGame';
 interface QuestionBoxProps {
   question: string;
   depth: number;
+  tickets: number;
+  practice: boolean;
   deadline: number;
   wrongAttempts: number;
   onAnswer: (answer: string) => void | Promise<void>;
@@ -16,6 +18,8 @@ interface QuestionBoxProps {
 export const QuestionBox = ({
   question,
   depth,
+  tickets,
+  practice,
   deadline,
   wrongAttempts,
   onAnswer,
@@ -63,6 +67,8 @@ export const QuestionBox = ({
 
   return (
     <div ref={containerRef} className="dotillion__card absolute right-4 left-4 mx-auto max-w-lg text-center text-white">
+      <p className="mb-2 font-bold text-amber-200">{tickets} lodd {practice ? 'i øvingsrunden' : 'opptjent denne runden'}</p>
+      <p className="mb-3 text-xs text-white/80">Vanlig: 1 · Rare: 3 · Krillion: 6 lodd</p>
       <h2 id={questionId} className="text-xl font-bold drop-shadow-md sm:text-2xl">{question}</h2>
       <div className="mt-3 flex items-center justify-between text-sm">
         <p className="text-white/80">Dybde: {depth} m</p>
@@ -102,7 +108,7 @@ export const QuestionBox = ({
           ? remainingMs === 0
             ? 'Svaret ble sendt i tide. Venter på serveren…'
             : 'Sjekker svaret…'
-          : requestError ?? (wrongAttempts > 0 ? 'Ikke treff. 0 poeng. Prøv igjen før tiden går ut!' : 'Du kan prøve flere ganger innen 10 sekunder.')}
+          : requestError ?? (wrongAttempts > 0 ? 'Ikke treff. 0 lodd. Prøv igjen før tiden går ut!' : 'Du kan prøve flere ganger innen 10 sekunder.')}
       </p>
     </div>
   );

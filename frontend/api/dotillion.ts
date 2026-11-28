@@ -1,5 +1,10 @@
-import { saveCompletion, type DotillionCompletion } from './dodle';
-import { validateParticipant } from '../src/pages/AdventPage/days/2026-12-09/dotillionGame';
+import {
+  DuplicateParticipationError,
+  saveCompletion,
+  hasDotillionParticipation,
+  type DotillionCompletion,
+} from './dodle';
+import { validateParticipant } from '../src/pages/AdventPage/days/2026-11-29/dotillionGame';
 
 interface ApiResponse {
   setHeader(name: string, value: string): void;
@@ -9,6 +14,7 @@ interface ApiResponse {
 
 export function createDotillionHandler(
   save: (result: DotillionCompletion) => Promise<void> = saveCompletion,
+  check: (mobile: string) => Promise<boolean> = hasDotillionParticipation,
 ) {
   return async (req: { method?: string; body?: unknown }, res: ApiResponse) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -28,6 +34,25 @@ export function createDotillionHandler(
       string,
       unknown
     >;
+    if (input.action === 'status') {
+      const participant =
+        typeof input.mobile === 'string'
+          ? validateParticipant('Status', input.mobile)
+          : null;
+      if (!participant)
+        return res.status(400).json({ error: 'Ugyldig mobilnummer.' });
+      try {
+        return res
+          .status(200)
+          .json({ participated: await check(participant.mobile) });
+      } catch {
+        return res
+          .status(503)
+          .json({
+            error: 'Kunne ikke sjekke tidligere deltakelse. Prøv igjen.',
+          });
+      }
+    }
     const participant =
       typeof input.name === 'string' && typeof input.mobile === 'string'
         ? validateParticipant(input.name, input.mobile)
@@ -51,17 +76,20 @@ export function createDotillionHandler(
         id: input.id,
         ...participant,
         score: input.score,
-        challenge: 'dotillion-2026-12-09',
+        challenge: 'dotillion-2026-11-29',
         completed: true,
         completedAt: new Date().toISOString(),
       });
       return res.status(200).json({ saved: true });
-    } catch {
-      return res
-        .status(503)
-        .json({
-          error: 'Resultatet ble ikke lagret. Kunne ikke kontakte serveren.',
-        });
+    } catch (error) {
+      if (error instanceof DuplicateParticipationError) {
+        return res
+          .status(409)
+          .json({ code: 'ALREADY_PARTICIPATED', error: error.message });
+      }
+      return res.status(503).json({
+        error: 'Resultatet ble ikke lagret. Kunne ikke kontakte serveren.',
+      });
     }
   };
 }

@@ -8,12 +8,12 @@ import {
 } from 'node:crypto';
 import { loadDodleWords, parseDodleWords } from './dodleWords';
 import { isValidWord } from './dictionary';
-import { normalizeMobile } from '../src/pages/AdventPage/days/2026-11-29/mobile';
+import { normalizeMobile } from '../src/pages/AdventPage/days/2026-12-09/mobile';
 import {
   MAX_ATTEMPTS,
   normalizeWord,
   scoreGuess,
-} from '../src/pages/AdventPage/days/2026-11-29/logic';
+} from '../src/pages/AdventPage/days/2026-12-09/logic';
 
 export interface Game {
   id: string;
@@ -28,7 +28,7 @@ export interface Completion {
   name: string;
   mobile: string;
   word: string;
-  challenge: 'dodle-2026-11-29';
+  challenge: 'dodle-2026-12-09';
   completed: true;
   completedAt: string;
 }
@@ -164,7 +164,7 @@ export async function playDodle(
         name: game.name,
         mobile,
         word: game.answer,
-        challenge: 'dodle-2026-11-29',
+        challenge: 'dodle-2026-12-09',
         completed: true,
         completedAt: new Date().toISOString(),
       });

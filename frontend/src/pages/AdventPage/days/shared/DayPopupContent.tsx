@@ -1,10 +1,17 @@
 import type { DayPopupProps } from '../types';
+import type { ReactNode } from 'react';
 
-export const DayPopupContent = ({ entry, onStart, onClose }: DayPopupProps) => (
+export const DayPopupContent = ({
+  entry,
+  onStart,
+  onClose,
+  preview,
+}: DayPopupProps & { preview?: ReactNode }) => (
   <>
-    {entry.status === 'published' && (
-      <div className="advent-popup__image aspect-video" aria-hidden="true" />
-    )}
+    {entry.status === 'published' &&
+      (preview ?? (
+        <div className="advent-popup__image aspect-video" aria-hidden="true" />
+      ))}
     <div className="advent-popup__body">
       <h2 id="package-title">{entry.title}</h2>
       <p id="package-description">{entry.description}</p>

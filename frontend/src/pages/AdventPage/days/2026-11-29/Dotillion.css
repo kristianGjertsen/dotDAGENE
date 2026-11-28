@@ -29,9 +29,26 @@
   pointer-events: none;
 }
 
+.dotillion__preview {
+  height: 65cqw;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .dotillion__fisher,
 .dotillion__line-track {
   top: var(--rod-top);
+}
+
+.dotillion__registration {
+  position: absolute;
+  top: 56cqw;
+  width: calc(100% - 2rem);
+}
+
+.advent-popup.advent-popup--dotillion:has(.dotillion__registration) {
+  overflow-y: auto;
+  touch-action: pan-y;
 }
 
 .dotillion__line {

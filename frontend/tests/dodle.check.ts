@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreGuess } from '../src/pages/AdventPage/days/2026-11-29/logic';
+import { scoreGuess } from '../src/pages/AdventPage/days/2026-12-09/logic';
 const WORDS = ['nisse', 'pakke']; // Test dictionary only; production answers come from Blob.
 import { playDodle, encrypt, decrypt, type Completion } from '../server/dodle';
 const secret = 'local-test-secret';

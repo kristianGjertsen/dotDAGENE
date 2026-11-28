@@ -12,38 +12,6 @@ export const AdventPage = () => {
   const [entries, setEntries] = useState<AdventEntry[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
-  const [preview, setPreview] = useState(import.meta.env.DEV);
-  const visibleEntries =
-    import.meta.env.DEV && preview
-      ? entries.map(
-          (entry, index): AdventEntry =>
-            index < 2
-              ? {
-                  date: entry.date,
-                  status: 'published',
-                  title:
-                    index === 0
-                      ? 'Dodle – gjett juleordet'
-                      : 'Dagens juleutfordring',
-                  description:
-                    index === 0
-                      ? 'Skriv inn navnet ditt og gjett juleordet på seks forsøk. Når du klarer det, kan du sende inn resultatet til konkurransen.'
-                      : 'Dette er eksempelinnhold. Her kan dere presentere dagens premie, oppgave eller aktivitet og forklare hvordan man deltar.',
-                  link: '#preview-info',
-                  linkLabel: 'Se eksempel på deltakelse',
-                }
-              : index === 2
-                ? {
-                    date: entry.date,
-                    status: 'finished',
-                    title: 'Takk for denne gang!',
-                    description:
-                      'Eksempel på en avsluttet luke. Innholdet kan fortsatt leses, men deltakelsen er stengt.',
-                  }
-                : entry,
-        )
-      : entries;
-
   useEffect(() => {
     if (state !== 'ready' || !window.location.hash) return;
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
@@ -69,22 +37,6 @@ export const AdventPage = () => {
       <Header />
       <AppLayout>
         <section className="advent-page" aria-label="Adventskalender 2026">
-          {import.meta.env.DEV && (
-            <div
-              id="preview-info"
-              className="advent-page__notice mb-6 border-2 border-black bg-white p-4"
-            >
-              <strong>Lokal forhåndsvisning</strong>
-              <p>
-                {preview
-                  ? 'Viser eksempelinnhold med to aktive og én avsluttet luke. Dette publiseres ikke.'
-                  : 'Viser de ekte publiseringsstatusene.'}
-              </p>
-              <button onClick={() => setPreview(!preview)}>
-                {preview ? 'Vis ekte innhold' : 'Vis aktive eksempler'}
-              </button>
-            </div>
-          )}
           {state === 'loading' && <p role="status">Henter pakkene …</p>}
           {state === 'error' && (
             <div role="alert" className="advent-page__notice">
@@ -100,7 +52,7 @@ export const AdventPage = () => {
             </div>
           )}
           {state === 'ready' && (
-            <AdventBanner entries={visibleEntries} onSelect={setSelected} />
+            <AdventBanner entries={entries} onSelect={setSelected} />
           )}
           {selected && (
             <AdventPopup

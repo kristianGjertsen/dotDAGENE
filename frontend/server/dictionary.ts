@@ -1,4 +1,4 @@
-import { normalizeWord } from '../src/pages/AdventPage/days/2026-11-29/logic';
+import { normalizeWord } from '../src/pages/AdventPage/days/2026-12-09/logic';
 
 export async function isValidWord(
   word: string,

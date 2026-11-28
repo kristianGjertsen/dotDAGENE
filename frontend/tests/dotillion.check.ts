@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCheckWordHandler } from '../api/check-word';
-import { submitAnswerToVercel } from '../src/pages/AdventPage/days/2026-12-09/answerApi';
-import { CORRECT_DROP, gameReducer, initialGame, questions } from '../src/pages/AdventPage/days/2026-12-09/dotillionGame';
+import { submitAnswerToVercel } from '../src/pages/AdventPage/days/2026-11-29/answerApi';
+import { CORRECT_DROP, gameReducer, initialGame, questions } from '../src/pages/AdventPage/days/2026-11-29/dotillionGame';
 
 function startQuestion() {
   const started = gameReducer(initialGame, { type: 'start', name: 'Test', mobile: '91234567' });
@@ -31,12 +31,12 @@ test('submission uses the check-word contract and awards the returned score', as
   });
 
   const result = await submitAnswerToVercel(questions[0].id, '  TEST-Æ  ');
-  assert.deepEqual(result, { valid: true, score: 37 });
+  assert.deepEqual(result, { valid: true, score: 1 });
   const state = startQuestion();
   const pending = gameReducer(state, { type: 'answer_submitted', requestId: 1, submittedAt: 2000, questionIndex: 0 });
   const finished = gameReducer(pending, { type: 'answer_result', requestId: 1, result, now: 3000, questionIndex: 0 });
   assert.equal(finished.phase, 'lowering');
-  assert.equal(finished.score, 37);
+  assert.equal(finished.score, 1);
   assert.equal(finished.depth, state.depth + CORRECT_DROP);
   assert.deepEqual(finished.results, [result]);
 });
@@ -93,4 +93,21 @@ test('server failures and malformed responses are errors, not missed answers', a
   assert.equal(retry.wrongAttempts, 0);
   assert.equal(retry.pendingSubmission, null);
   assert.equal(retry.score, 0);
+});
+
+test('ticket rewards add up across all four questions', () => {
+  let state = gameReducer(initialGame, { type: 'start', name: 'Test', mobile: '91234567' });
+  for (const [questionIndex, score] of [1, 3, 6, 0].entries()) {
+    state = gameReducer(state, { type: 'landed', now: 0 });
+    if (score === 0) {
+      state = gameReducer(state, { type: 'tick', now: 10000, questionIndex });
+    } else {
+      state = gameReducer(state, { type: 'answer_submitted', requestId: questionIndex, submittedAt: 100, questionIndex });
+      state = gameReducer(state, { type: 'answer_result', requestId: questionIndex, result: { valid: true, score }, now: 200, questionIndex });
+    }
+  }
+  state = gameReducer(state, { type: 'landed', now: 11000 });
+  state = gameReducer(state, { type: 'returned' });
+  assert.equal(state.phase, 'finished');
+  assert.equal(state.score, 10);
 });

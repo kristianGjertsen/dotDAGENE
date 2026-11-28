@@ -41,9 +41,9 @@ async function call(
 }
 test('matching is normalized and all score categories work without exposing answers', async () => {
   for (const [word, score] of [
-    [' TEST-Æ ', 100],
-    ['test-b', 50],
-    ['test-c', 10],
+    [' TEST-Æ ', 6],
+    ['test-b', 3],
+    ['test-c', 1],
   ] as const) {
     const response = await call({ questionId: 1, word });
     assert.equal(response.status, 200);

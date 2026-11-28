@@ -1,405 +1,303 @@
-import { useRef, useState, type FormEvent } from 'react';
-import type { ChallengeProps } from '../types';
-import { MAX_ATTEMPTS, normalizeWord, type LetterState } from './logic';
-import './Dodle.css';
-import { normalizeMobile } from './mobile';
+import { useEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
+import background from './media/background.png';
+import DotFisher from './dotFisher';
+import { QuestionBox } from './QuestionBox';
+import { submitAnswerToVercel } from './answerApi';
+import { AlreadyParticipatedError, checkDotillionParticipation, submitDotillionResult } from './resultApi';
+import { CORRECT_DROP, INCORRECT_DROP, INITIAL_DEPTH, gameReducer, initialGame, questions, validateParticipant } from './dotillionGame';
+import './Dotillion.css';
+import dotillionLogo from './media/dotillionLogo.png';
 
-interface GameView {
-  token: string;
-  name: string;
-  hasMobile?: boolean;
-  guesses: { word: string; scores: LetterState[] }[];
-  status: 'playing' | 'won' | 'lost';
-}
-const STORAGE_KEY = 'dotdagene-dodle-2026-11-29';
-const stateLabels = {
-  correct: 'riktig plass',
-  present: 'feil plass',
-  absent: 'ikke i ordet',
-};
-const priority = { absent: 1, present: 2, correct: 3 };
-
-function loadWonGame(): GameView | null {
-  try {
-    const game = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
-    // Remove answers retained by earlier local test versions.
-    if (
-      game &&
-      typeof game === 'object' &&
-      ('debugAnswer' in game || 'answer' in game)
-    ) {
-      delete game.debugAnswer;
-      delete game.answer;
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(game));
-    }
-    return game?.status === 'won' &&
-      typeof game.token === 'string' &&
-      typeof game.name === 'string' &&
-      Array.isArray(game.guesses) &&
-      game.guesses.length > 0 &&
-      game.guesses.length <= MAX_ATTEMPTS
-      ? game
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-async function request<T>(body: unknown): Promise<T> {
-  const response = await fetch('/api/dodle', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error ?? 'Noe gikk galt. Prøv igjen.');
-  return data;
-}
-
-export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
-  const [game, setGame] = useState<GameView | null>(loadWonGame);
+export const Challenge = () => {
+  const [game, dispatch] = useReducer(gameReducer, initialGame);
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
-  const [guess, setGuess] = useState('');
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState<'saved' | 'preview' | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const inFlight = useRef(false);
+  const resultSubmission = useRef<Promise<void> | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'error' | 'duplicate'>('saving');
+  const [participation, setParticipation] = useState<{ mobile: string; status: 'new' | 'existing' | 'error' } | null>(null);
+  const [statusAttempt, setStatusAttempt] = useState(0);
+  const [practice, setPractice] = useState(false);
+  const normalizedMobile = validateParticipant('Status', mobile)?.mobile;
+  const participationStatus = normalizedMobile && participation?.mobile === normalizedMobile ? participation.status : null;
+  const canStart = validateParticipant(name, mobile) !== null && (participationStatus === 'new' || participationStatus === 'existing');
 
-  function remember(next: GameView) {
-    setGame(next);
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* Storage is optional. */
-    }
-  }
-  async function run(action: () => Promise<void>) {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setBusy(true);
-    setMessage('');
-    try {
-      await action();
-    } catch (error) {
-      if (import.meta.env.DEV)
-        console.error(
-          '[Dodle]',
-          error instanceof Error ? error.message : 'Forespørselen feilet',
-        );
-      setMessage(error instanceof Error ? error.message : 'Prøv igjen.');
-    } finally {
-      inFlight.current = false;
-      setBusy(false);
-    }
-  }
-  function start(event: FormEvent) {
-    event.preventDefault();
-    void run(async () => {
-      const next = await request<GameView>({
-        action: 'start',
-        name: name.trim(),
-        mobile,
-      });
-      setGuess('');
-      setSaved(null);
-      remember(next);
+  useEffect(() => {
+    if (game.phase !== 'idle' || !normalizedMobile) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void checkDotillionParticipation(normalizedMobile, controller.signal).then(
+        (exists) => { if (!controller.signal.aborted) setParticipation({ mobile: normalizedMobile, status: exists ? 'existing' : 'new' }); },
+        () => { if (!controller.signal.aborted) setParticipation({ mobile: normalizedMobile, status: 'error' }); },
+      );
+    }, 300);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [normalizedMobile, game.phase, statusAttempt]);
+  const scene = useRef<HTMLElement>(null);
+  const hook = useRef<SVGSVGElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const answerInput = useRef<HTMLInputElement>(null);
+  const pendingRequest = useRef<AbortController | null>(null);
+  const nextRequestId = useRef(0);
+  const [requestError, setRequestError] = useState<{ questionIndex: number; message: string } | null>(null);
+  const lastResult = game.results.at(-1);
+  const feedback = lastResult === undefined
+    ? 'Senker kroken…'
+    : lastResult.valid
+      ? `Treff! +${lastResult.score} lodd. Kroken går ${CORRECT_DROP} meter dypere.`
+      : `Tiden er ute! 0 lodd. Kroken går ${INCORRECT_DROP} meter dypere.`;
+  const question = questions[game.results.length];
+
+  useEffect(() => {
+    if (game.phase !== 'finished' || !game.participant || practice) return;
+    let active = true;
+    resultSubmission.current ??= submitDotillionResult({
+      id: crypto.randomUUID(),
+      ...game.participant,
+      score: game.score,
     });
-  }
-  function submitGuess(event?: FormEvent) {
-    event?.preventDefault();
-    if (!game || game.status !== 'playing' || busy) return;
-    const word = normalizeWord(guess);
-    if (word.length !== 5) {
-      setMessage('Ordet må ha fem bokstaver.');
+    void resultSubmission.current.then(
+      () => { if (active) setSaveStatus('saved'); },
+      (error: unknown) => { if (active) setSaveStatus(error instanceof AlreadyParticipatedError ? 'duplicate' : 'error'); },
+    );
+    return () => { active = false; };
+  }, [game.phase, game.participant, game.score, practice]);
+
+  useEffect(() => {
+    // Keep an in-time submission alive at zero seconds; cancel only when leaving the question.
+    return () => {
+      pendingRequest.current?.abort();
+      pendingRequest.current = null;
+    };
+  }, [game.phase, game.results.length]);
+
+  const submitAnswer = async (answer: string) => {
+    if (game.phase !== 'question' || game.questionDeadline === null || pendingRequest.current) return;
+    const questionIndex = game.results.length;
+    const submittedAt = Date.now();
+    if (submittedAt >= game.questionDeadline) {
+      dispatch({ type: 'tick', now: submittedAt, questionIndex });
       return;
     }
-    void run(async () => {
-      const next = await request<GameView>({
-        action: 'guess',
-        token: game.token,
-        word,
-      });
-      remember(next);
-      setGuess('');
-      setMessage(
-        next.status === 'playing'
-          ? next.guesses
-              .at(-1)!
-              .scores.map(
-                (score, i) => `${word[i].toUpperCase()}: ${stateLabels[score]}`,
-              )
-              .join(', ')
-          : '',
-      );
-      input.current?.focus();
-    });
-  }
-  function reset() {
+
+    const controller = new AbortController();
+    const requestId = ++nextRequestId.current;
+    pendingRequest.current = controller;
+    dispatch({ type: 'answer_submitted', requestId, submittedAt, questionIndex });
+    setRequestError(null);
+
     try {
-      sessionStorage.removeItem(STORAGE_KEY);
-    } catch {
-      /* Storage is optional. */
+      const result = await submitAnswerToVercel(question.id, answer, controller.signal);
+      if (!controller.signal.aborted) {
+        dispatch({ type: 'answer_result', requestId, result, now: Date.now(), questionIndex });
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        dispatch({ type: 'request_failed', requestId, now: Date.now(), questionIndex });
+        setRequestError({
+          questionIndex,
+          message: error instanceof Error ? error.message : 'Kunne ikke kontakte serveren. Prøv igjen.',
+        });
+      }
+    } finally {
+      if (pendingRequest.current === controller) {
+        pendingRequest.current = null;
+      }
     }
-    setGame(null);
-    setSaved(null);
-    setGuess('');
-    setMessage('');
-  }
-  const keys: Record<string, LetterState> = {};
-  game?.guesses.forEach((row) =>
-    [...row.word].forEach((letter, i) => {
-      const score = row.scores[i];
-      if (!keys[letter] || priority[score] > priority[keys[letter]])
-        keys[letter] = score;
-    }),
-  );
+  };
+
+  useEffect(() => {
+    const dialog = scene.current?.closest('dialog');
+    dialog?.classList.add('advent-popup--dotillion');
+    if (dialog) dialog.scrollTop = 0;
+    return () => dialog?.classList.remove('advent-popup--dotillion');
+  }, []);
+
+  useEffect(() => {
+    if (game.phase !== 'question') return;
+    const questionIndex = game.results.length;
+    const tick = () => dispatch({ type: 'tick', now: Date.now(), questionIndex });
+    const timer = window.setInterval(tick, 100);
+    window.addEventListener('focus', tick);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', tick);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [game.phase, game.results.length]);
+
+  useEffect(() => {
+    const dialog = scene.current?.closest('dialog');
+    if (!dialog) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (game.phase === 'question' || game.phase === 'idle') {
+      const alignQuestion = () => {
+        if (!card.current) return;
+        if (game.phase === 'idle' && !card.current.contains(document.activeElement)) {
+          dialog.scrollTop = 0;
+          return;
+        }
+        const bounds = dialog.getBoundingClientRect();
+        const cardBounds = card.current.getBoundingClientRect();
+        const viewport = window.visualViewport;
+        const visibleTop = Math.max(bounds.top, viewport?.offsetTop ?? 0);
+        const visibleBottom = Math.min(bounds.bottom, viewport ? viewport.offsetTop + viewport.height : window.innerHeight);
+        const spaceAbove = Math.max(12, (visibleBottom - visibleTop - cardBounds.height) / 2);
+        dialog.scrollTop += cardBounds.top - visibleTop - spaceAbove;
+      };
+      if (game.phase === 'question') answerInput.current?.focus({ preventScroll: true });
+      alignQuestion();
+      window.addEventListener('resize', alignQuestion);
+      window.visualViewport?.addEventListener('resize', alignQuestion);
+      return () => {
+        window.removeEventListener('resize', alignQuestion);
+        window.visualViewport?.removeEventListener('resize', alignQuestion);
+      };
+    }
+
+    if (game.phase === 'finished') {
+      dialog.scrollTop = 0;
+      heading.current?.focus({ preventScroll: true });
+      return;
+    }
+
+    if (game.phase === 'returning') {
+      if (reducedMotion) {
+        dialog.scrollTop = 0;
+        dispatch({ type: 'returned' });
+        return;
+      }
+      const from = dialog.scrollTop;
+      const started = performance.now();
+      let frame = 0;
+      const returnToSurface = (now: number) => {
+        const progress = Math.min((now - started) / 1400, 1);
+        const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+        dialog.scrollTop = from * (1 - eased);
+        if (progress < 1) frame = requestAnimationFrame(returnToSurface);
+        else dispatch({ type: 'returned' });
+      };
+      frame = requestAnimationFrame(returnToSurface);
+      return () => cancelAnimationFrame(frame);
+    }
+
+    if (game.phase !== 'lowering') return;
+    let frame = 0;
+    const followHook = () => {
+      if (hook.current) {
+        const target = dialog.getBoundingClientRect().top + dialog.clientHeight * 0.4;
+        const distance = hook.current.getBoundingClientRect().bottom - target;
+        if (distance > 0) dialog.scrollTop += distance;
+      }
+      frame = requestAnimationFrame(followHook);
+    };
+    frame = requestAnimationFrame(followHook);
+    return () => cancelAnimationFrame(frame);
+  }, [game.phase]);
+
+  const depthStyle = {
+    '--hook-depth': `${game.depth}cqw`,
+    '--from-depth': game.previousDepth === null ? 'var(--rod-top)' : `${game.previousDepth}cqw`,
+  } as CSSProperties;
 
   return (
-    <div className="advent-popup__body dodle">
-      <h2 id="package-title">Dodle</h2>
+    <section ref={scene} className="dotillion w-full">
+      <div className="dotillion__world" style={depthStyle}>
+        <div className="dotillion__background" style={{ backgroundImage: `url(${background})` }} />
+        <div className="relative z-10 flex flex-col items-center px-4 pt-4 sm:pt-10">
+          <h1 id="package-title" className="mb-4 w-64 sm:w-80">
+            <img src={dotillionLogo} alt="Dotillion!" className="h-auto w-full" />
+          </h1>
 
-      {!game ? (
-        <form onSubmit={start}>
-          <label htmlFor="dodle-name">Navnet ditt</label>
-          <input
-            id="dodle-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={80}
-            autoComplete="name"
-            required
-            disabled={busy}
-          />
-          <label htmlFor="dodle-mobile" className="mt-4">
-            Mobilnummer
-          </label>
-          <input
-            id="dodle-mobile"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            value={mobile}
-            onChange={(e) => setMobile(e.target.value)}
-            maxLength={30}
-            placeholder="8 siffer, eventuelt +47"
-            required
-            disabled={busy}
-          />
-          <p className="dodle__hint">
-            Når du klarer ordet, kan du sende inn navn, mobilnummer og
-            fullført-status til konkurransen. Tapte spill sendes ikke inn.
-          </p>
-          <button
-            className="calendar-card__link"
-            disabled={busy || !name.trim() || !normalizeMobile(mobile)}
-          >
-            {busy ? 'Starter …' : 'Start Dodle'}
-          </button>
-        </form>
-      ) : (
-        <>
-          <div className="dodle__board" aria-label="Spillbrett">
-            {Array.from({ length: MAX_ATTEMPTS }, (_, rowIndex) => {
-              const row = game.guesses[rowIndex];
-              const word =
-                row?.word ?? (rowIndex === game.guesses.length ? guess : '');
-              return (
-                <div
-                  className="dodle__row"
-                  key={rowIndex}
-                  aria-label={`Forsøk ${rowIndex + 1}`}
-                >
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <span
-                      key={i}
-                      className="dodle__tile"
-                      data-state={row?.scores[i]}
-                      aria-label={
-                        row
-                          ? `${word[i]}: ${stateLabels[row.scores[i]]}`
-                          : word[i] || 'Tom rute'
-                      }
-                    >
-                      {word[i]}
-                    </span>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-          {game.status === 'playing' && (
-            <>
-              <form onSubmit={submitGuess}>
-                <label htmlFor="dodle-guess">Ditt ord</label>
-                <input
-                  ref={input}
-                  id="dodle-guess"
-                  value={guess}
-                  onChange={(e) => {
-                    setGuess(
-                      normalizeWord(e.target.value)
-                        .replace(/[^a-zæøå]/g, '')
-                        .slice(0, 5),
-                    );
-                    setMessage('');
-                  }}
-                  maxLength={5}
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  readOnly={busy}
-                />
-                <button className="calendar-card__link" disabled={busy}>
-                  {busy ? 'Sjekker …' : 'Gjett'}
-                </button>
-              </form>
-              <div className="dodle__keyboard" aria-label="Norsk tastatur">
-                {['qwertyuiopå', 'asdfghjkløæ', 'zxcvbnm'].map((row, i) => (
-                  <div key={row} className="dodle__keys">
-                    {i === 2 && (
-                      <button
-                        type="button"
-                        className="dodle__wide"
-                        disabled={busy}
-                        onClick={() => submitGuess()}
-                      >
-                        Gjett
-                      </button>
-                    )}
-                    {[...row].map((letter) => (
-                      <button
-                        key={letter}
-                        type="button"
-                        data-state={keys[letter]}
-                        disabled={busy}
-                        aria-label={`Bokstav ${letter}`}
-                        onClick={() => {
-                          setGuess((value) => (value + letter).slice(0, 5));
-                          setMessage('');
-                        }}
-                      >
-                        {letter.toUpperCase()}
-                      </button>
-                    ))}
-                    {i === 2 && (
-                      <button
-                        type="button"
-                        className="dodle__wide"
-                        disabled={busy}
-                        onClick={() => setGuess((value) => value.slice(0, -1))}
-                      >
-                        Slett
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-          {game.status === 'won' && (
-            <div role="status" className="mt-5">
-              <h3 className="text-xl font-bold">Du klarte det, {game.name}!</h3>
-              <p>Du fant ordet på {game.guesses.length} forsøk.</p>
-              {!game.hasMobile && !saved && (
-                <div className="mt-4">
-                  <label htmlFor="dodle-result-mobile">Mobilnummer</label>
-                  <input
-                    id="dodle-result-mobile"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                    maxLength={30}
-                    placeholder="8 siffer, eventuelt +47"
-                    required
-                    disabled={busy}
-                  />
-                </div>
-              )}
-              {saved ? (
-                <>
-                  <p>
-                    {saved === 'saved'
-                      ? 'Resultatet er lagret. Du er med i konkurransen!'
-                      : 'Test fullført. Lokal forhåndsvisning lagrer ikke resultater.'}
-                  </p>
-                  <button className="calendar-card__link" onClick={onComplete}>
-                    Ferdig
-                  </button>
-                </>
-              ) : (
-                <button
-                  className="calendar-card__link"
-                  disabled={busy}
-                  onClick={() =>
-                    void run(async () => {
-                      if (import.meta.env.DEV)
-                        console.info(
-                          '[Dodle] Sender fullført-status til serveren.',
-                        );
-                      const result = await request<{
-                        saved: boolean;
-                        preview: boolean;
-                      }>({ action: 'complete', token: game.token, mobile });
-                      if (!result.saved && !result.preview)
-                        throw new Error(
-                          'Resultatet ble ikke lagret. Prøv igjen.',
-                        );
-                      if (import.meta.env.DEV)
-                        console.info(
-                          '[Dodle] Innsending:',
-                          result.saved
-                            ? 'lagret i Blob'
-                            : 'kun forhåndsvisning',
-                        );
-                      setSaved(result.saved ? 'saved' : 'preview');
-                    })
-                  }
-                >
-                  {busy ? 'Sender inn …' : 'Send inn at jeg klarte det'}
-                </button>
-              )}
-            </div>
-          )}
-          {game.status === 'lost' && (
-            <div role="status" className="mt-5">
-              <h3 className="text-xl font-bold">Ingen forsøk igjen</h3>
-              <p>
-                Dette spillet blir ikke sendt inn. Du kan prøve igjen med et
-                nytt ord.
+          <p id="package-description" className="sr-only">Svar på fire julespørsmål. Treff i svarlisten sender kroken lengre ned i dypet.</p>
+          {game.phase === 'finished' ? (
+            <div className="mt-3 w-full max-w-sm rounded-xl border-2 border-black bg-white p-5 text-center text-slate-900 shadow-lg">
+              <p className="mb-2 text-sm font-semibold text-green-800">Tilbake på isen, {game.participant?.name}!</p>
+              <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold focus:outline-none">{practice ? `Du fikk ${game.score} lodd i øvingsrunden` : saveStatus === 'saved' ? `Du har ${game.score} lodd med i konkurransen!` : `Du fikk ${game.score} lodd denne runden`}</h2>
+              <p className="mt-2">Du fisket deg {game.depth - INITIAL_DEPTH} meter ned.</p>
+              <p role="status" className="mt-4 text-sm">
+                {practice ? 'Dette var en øvingsrunde. Resultatet du allerede har sendt inn er uendret.' : saveStatus === 'saved' ? 'Loddene dine er registrert. Lykke til i trekningen!'
+                  : saveStatus === 'duplicate' ? 'Dette mobilnummeret har allerede deltatt. Det første resultatet er beholdt.'
+                  : saveStatus === 'error' ? 'Resultatet ble ikke lagret. Kunne ikke kontakte serveren.'
+                    : 'Sender inn resultatet …'}
               </p>
-              <button className="calendar-card__link" onClick={reset}>
-                Prøv et nytt ord
-              </button>
             </div>
-          )}
-        </>
-      )}
-      <p className="dodle__feedback" role="status">
-        {message}
-      </p>
-      <div className="dodle__actions">
-        <button
-          type="button"
-          className="calendar-card__link"
-          onClick={onBack}
-          disabled={busy}
-        >
-          Tilbake til pakken
-        </button>
-        {/* Temporary reset for testing, including completed games. */}
-        <button
-          type="button"
-          className="calendar-card__link"
-          onClick={reset}
-          disabled={busy}
-        >
-          Reset (midlertidig)
-        </button>
+          ) : game.phase === 'idle' ? (
+            <div ref={card} className="dotillion__registration w-full max-w-sm rounded-xl border-2 border-black bg-white p-4 text-slate-900 shadow-lg">
+              <form onSubmit={(event) => {
+                event.preventDefault();
+                if (!canStart) return;
+                if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+                setPractice(participationStatus === 'existing');
+                dispatch({ type: 'start', name, mobile });
+              }}>
+                <p className="mb-3 text-sm">Fyll inn navn og mobilnummer for å starte. Kun én innsending per mobilnummer; det første resultatet teller.</p>
+                <p className="mb-3 rounded-lg bg-green-50 p-3 text-sm font-semibold">Vanlig riktig svar: 1 lodd · Rare (sjeldent): 3 lodd · Krillion: 6 lodd. Feil svar eller utløpt tid: 0 lodd. Maks 24 lodd.</p>
+                <label htmlFor="dotillion-name" className="mb-1 block font-semibold">Navn</label>
+                <input
+                  id="dotillion-name" name="name" type="text" autoComplete="name"
+                  required maxLength={80} value={name} onChange={(event) => setName(event.target.value)}
+                  className="w-full rounded border-2 border-slate-300 px-3 py-2 text-base focus:border-green-800 focus:outline-none"
+                />
+                <label htmlFor="dotillion-mobile" className="mt-3 mb-1 block font-semibold">Mobilnummer</label>
+                <input
+                  id="dotillion-mobile" name="mobile" type="tel" inputMode="tel" autoComplete="tel"
+                  aria-describedby="dotillion-mobile-hint" required maxLength={24}
+                  value={mobile} onChange={(event) => setMobile(event.target.value)}
+                  className="w-full rounded border-2 border-slate-300 px-3 py-2 text-base focus:border-green-800 focus:outline-none"
+                />
+                <p id="dotillion-mobile-hint" className="mt-1 text-xs text-slate-600">Norsk mobilnummer: 8 sifre som starter med 4 eller 9. +47 er valgfritt.</p>
+                <p role="status" className="mt-3 text-sm font-semibold">
+                  {participationStatus === 'existing' ? 'Resultatet ditt er allerede sendt inn. Du kan prøve på nytt, men det endrer ikke resultatet ditt i konkurransen.'
+                    : participationStatus === 'error' ? 'Kunne ikke sjekke tidligere deltakelse. Prøv igjen.'
+                    : normalizedMobile && !participationStatus ? 'Sjekker tidligere deltakelse …' : ''}
+                </p>
+                {participationStatus === 'error' && <button type="button" className="mt-2 underline" onClick={() => { setParticipation(null); setStatusAttempt(value => value + 1); }}>Sjekk på nytt</button>}
+                <button type="submit" disabled={!canStart} className="mt-4 w-full rounded bg-green-800 px-5 py-2 font-bold text-white hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-50">{participationStatus === 'existing' ? 'Spill igjen' : 'Start spillet'}</button>
+              </form>
+            </div>
+          ) : null}
+        </div>
+        <p role="status" className="sr-only">{game.phase === 'lowering' ? feedback : game.phase === 'returning' ? 'Tilbake til overflaten…' : ''}</p>
+
+        <div className="dotillion__fisher absolute right-1/2 w-[24%] max-w-[190px]"><DotFisher /></div>
+
+        {game.phase !== 'idle' && (
+          <div className="dotillion__line-track pointer-events-none absolute left-1/2" aria-hidden="true">
+            <div
+              key={game.results.length}
+              className="dotillion__line"
+              style={{ animationDelay: game.results.length === 0 ? '1s' : '0s' }}
+              onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget) dispatch({ type: 'landed', now: Date.now() });
+              }}
+            >
+              <svg ref={hook} className="dotillion__hook" viewBox="0 0 24 32" fill="none">
+                <path d="M12 1v20a8 8 0 0 1-8-8l4 4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {game.phase === 'lowering' && <span className="dotillion__feedback rounded-lg bg-slate-950/85 px-3 py-2 text-center text-sm font-semibold text-white">{feedback}</span>}
+            </div>
+          </div>
+        )}
+
+        {game.phase === 'question' && game.questionDeadline !== null && (
+          <QuestionBox
+            question={question.text}
+            depth={game.depth - INITIAL_DEPTH}
+            tickets={game.score}
+            practice={practice}
+            deadline={game.questionDeadline}
+            wrongAttempts={game.wrongAttempts}
+            submitting={game.pendingSubmission !== null}
+            requestError={requestError?.questionIndex === game.results.length ? requestError.message : undefined}
+            containerRef={card}
+            inputRef={answerInput}
+            onAnswer={submitAnswer}
+          />
+        )}
       </div>
-    </div>
+    </section>
   );
 };

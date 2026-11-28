@@ -7,6 +7,8 @@ export const DOTILLION_QUESTIONS_PATH =
   'dotillion/words/dotillion-questions.json';
 const categories = ['one_in_a_dotillion', 'rare', 'common'] as const;
 type Category = (typeof categories)[number];
+// Ticket weights are fixed here, independent of legacy points in the Blob file.
+const tickets: Record<Category, number> = { common: 1, rare: 3, one_in_a_dotillion: 6 };
 interface Question {
   id: number;
   question: string;
@@ -143,7 +145,7 @@ export function createCheckWordHandler(loadQuestions = loadDotillionQuestions) {
         ) {
           return res
             .status(200)
-            .json({ valid: true, score: question.points[category] });
+            .json({ valid: true, score: tickets[category] });
         }
       }
       return res.status(200).json({ valid: false, score: 0 });

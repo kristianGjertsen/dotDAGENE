@@ -6,7 +6,7 @@ import type { ViteDevServer } from 'vite';
 import { publicEntries } from './api/advent';
 import { randomBytes } from 'node:crypto';
 import { playDodle } from './server/dodle';
-import { saveCompletion } from './api/dodle';
+import { hasDotillionParticipation, saveCompletion } from './api/dodle';
 import { createDotillionHandler } from './api/dotillion';
 import { loadDodleWords } from './server/dodleWords';
 import {
@@ -99,8 +99,9 @@ function localContactApiPlugin() {
       const checkWord = createCheckWordHandler(() =>
         loadDotillionQuestions(blobConfig.token),
       );
-      const dotillion = createDotillionHandler((result) =>
-        saveCompletion(result, blobConfig),
+      const dotillion = createDotillionHandler(
+        (result) => saveCompletion(result, blobConfig),
+        (mobile) => hasDotillionParticipation(mobile, blobConfig),
       );
       for (const [path, handler] of [
         ['/api/check-word', checkWord],
