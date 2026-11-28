@@ -234,7 +234,7 @@ export const Challenge = () => {
                 dispatch({ type: 'start', name, mobile });
               }}>
                 <p className="mb-3 text-sm">Fyll inn navn og mobilnummer for å starte. Kun én innsending per mobilnummer; det første resultatet teller.</p>
-                <p className="mb-3 rounded-lg bg-green-50 p-3 text-sm font-semibold">Vanlig riktig svar: 1 lodd · Rare (sjeldent): 3 lodd · Krillion: 6 lodd. Feil svar eller utløpt tid: 0 lodd. Maks 24 lodd.</p>
+                <p className="mb-3 rounded-lg bg-green-50 p-3 text-sm font-semibold">Vanlig riktig svar: 1 lodd · Rare (sjeldent): 3 lodd · one-in-a-dotillion: 6 lodd. Feil svar eller utløpt tid: 0 lodd. Maks 24 lodd.</p>
                 <label htmlFor="dotillion-name" className="mb-1 block font-semibold">Navn</label>
                 <input
                   id="dotillion-name" name="name" type="text" autoComplete="name"

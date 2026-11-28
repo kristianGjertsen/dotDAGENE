@@ -68,7 +68,7 @@ export const QuestionBox = ({
   return (
     <div ref={containerRef} className="dotillion__card absolute right-4 left-4 mx-auto max-w-lg text-center text-white">
       <p className="mb-2 font-bold text-amber-200">{tickets} lodd {practice ? 'i øvingsrunden' : 'opptjent denne runden'}</p>
-      <p className="mb-3 text-xs text-white/80">Vanlig: 1 · Rare: 3 · Krillion: 6 lodd</p>
+      <p className="mb-3 text-xs text-white/80">Vanlig: 1 · Rare: 3 · one-in-a-dotillion: 6 lodd</p>
       <h2 id={questionId} className="text-xl font-bold drop-shadow-md sm:text-2xl">{question}</h2>
       <div className="mt-3 flex items-center justify-between text-sm">
         <p className="text-white/80">Dybde: {depth} m</p>
