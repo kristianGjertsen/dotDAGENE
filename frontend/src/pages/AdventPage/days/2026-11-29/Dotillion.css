@@ -30,7 +30,7 @@
 }
 
 .dotillion__preview {
-  height: 65cqw;
+  height: 54cqw;
   min-height: 0;
   overflow: hidden;
 }
@@ -94,4 +94,46 @@
   .dotillion__line {
     animation-duration: 1ms;
   }
+}
+
+.dotillion__intro {
+  padding: 1.25rem 1.5rem;
+}
+
+.dotillion__preview-container.advent-popup__image {
+  width: calc(100% - 3rem);
+  max-width: 580px;
+  margin-inline: auto;
+  border: 1px solid #c5cbb9;
+  background: #79bee9;
+}
+
+.dotillion__preview-frame {
+  width: 100%;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.advent-popup__body.advent-popup__body--sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  padding: 1rem 1.5rem 1.25rem;
+  background: var(--color-dotbackground);
+}
+
+.advent-popup__body.advent-popup__body--sticky h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+}
+
+.advent-popup__body.advent-popup__body--sticky p {
+  font-size: 0.875rem;
+}
+
+.advent-popup__body--sticky .calendar-card__link {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.5rem;
 }

@@ -215,10 +215,10 @@ export const Challenge = () => {
           {game.phase === 'finished' ? (
             <div className="mt-3 w-full max-w-sm rounded-xl border-2 border-black bg-white p-5 text-center text-slate-900 shadow-lg">
               <p className="mb-2 text-sm font-semibold text-green-800">Tilbake på isen, {game.participant?.name}!</p>
-              <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold focus:outline-none">{practice ? `Du fikk ${game.score} lodd i øvingsrunden` : saveStatus === 'saved' ? `Du har ${game.score} lodd med i konkurransen!` : `Du fikk ${game.score} lodd denne runden`}</h2>
+              <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold focus:outline-none">{practice ? `Du fikk ${game.score} lodd` : saveStatus === 'saved' ? `Du har ${game.score} lodd med i konkurransen!` : `Du fikk ${game.score} lodd denne runden`}</h2>
               <p className="mt-2">Du fisket deg {game.depth - INITIAL_DEPTH} meter ned.</p>
               <p role="status" className="mt-4 text-sm">
-                {practice ? 'Dette var en øvingsrunde. Resultatet du allerede har sendt inn er uendret.' : saveStatus === 'saved' ? 'Loddene dine er registrert. Lykke til i trekningen!'
+                {practice ? 'Dette resultatet teller ikker, kun det første resultatet teller.' : saveStatus === 'saved' ? 'Loddene dine er registrert. Lykke til i trekningen!'
                   : saveStatus === 'duplicate' ? 'Dette mobilnummeret har allerede deltatt. Det første resultatet er beholdt.'
                     : saveStatus === 'error' ? 'Resultatet ble ikke lagret. Kunne ikke kontakte serveren.'
                       : 'Sender inn resultatet …'}

@@ -42,9 +42,17 @@ export const AdventPopup = ({
   }, []);
 
   useEffect(() => {
-    const heading = dialog.current?.querySelector<HTMLElement>('#package-title');
+    const element = dialog.current;
+    const heading = element?.querySelector<HTMLElement>('#package-title');
+    const startAtBottom = view === 'intro' && window.matchMedia('(max-width: 639px)').matches;
     heading?.setAttribute('tabindex', '-1');
-    heading?.focus();
+    heading?.focus({ preventScroll: startAtBottom });
+    if (element && startAtBottom) {
+      const frame = requestAnimationFrame(() => {
+        element.scrollTop = element.scrollHeight;
+      });
+      return () => cancelAnimationFrame(frame);
+    }
   }, [view]);
 
   return (

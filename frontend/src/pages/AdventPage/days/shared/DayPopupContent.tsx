@@ -6,13 +6,26 @@ export const DayPopupContent = ({
   onStart,
   onClose,
   preview,
-}: DayPopupProps & { preview?: ReactNode }) => (
+  stickyFooter = false,
+  startLabel = 'Start challenge',
+}: DayPopupProps & {
+  preview?: ReactNode;
+  stickyFooter?: boolean;
+  startLabel?: string;
+}) => (
   <>
     {entry.status === 'published' &&
       (preview ?? (
         <div className="advent-popup__image aspect-video" aria-hidden="true" />
       ))}
-    <div className="advent-popup__body">
+    <div
+      className={[
+        'advent-popup__body',
+        stickyFooter ? 'advent-popup__body--sticky' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <h2 id="package-title">{entry.title}</h2>
       <p id="package-description">{entry.description}</p>
       {entry.status === 'published' &&
@@ -22,7 +35,7 @@ export const DayPopupContent = ({
             className="calendar-card__link"
             onClick={onStart}
           >
-            Start challenge
+            {startLabel}
           </button>
         ) : (
           entry.link && (
