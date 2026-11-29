@@ -1,0 +1,139 @@
+.advent-popup.advent-popup--dotillion {
+  height: calc(100dvh - 3rem);
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-x;
+}
+
+.dotillion {
+  container-type: inline-size;
+  background: #001538;
+}
+
+.dotillion__world {
+  /* Keep the ice and rod anchored to the original image as the world grows. */
+  --rod-top: calc(51.52859cqw - min(17.46535cqw, 138.26733px));
+  position: relative;
+  min-height: 177.68332cqw;
+  height: calc(var(--hook-depth) + max(100cqw, 600px));
+  overflow-anchor: none;
+}
+
+.dotillion__background {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 941 / 1672;
+  background-size: cover;
+  background-position: center;
+  mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  pointer-events: none;
+}
+
+.dotillion__preview {
+  height: 54cqw;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dotillion__fisher,
+.dotillion__line-track {
+  top: var(--rod-top);
+}
+
+.dotillion__registration {
+  position: absolute;
+  top: 56cqw;
+  width: calc(100% - 2rem);
+}
+
+.advent-popup.advent-popup--dotillion:has(.dotillion__registration) {
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.dotillion__line {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: calc(var(--hook-depth) - var(--rod-top));
+  background: #e2e8f0;
+  box-shadow: 1px 0 0 #334155;
+  transform: translateX(-50%);
+  animation: dotillion-lower-hook 1.8s ease-in-out both;
+}
+
+.dotillion__hook {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 24px;
+  height: 32px;
+  transform: translateX(-50%);
+  color: #e2e8f0;
+  filter: drop-shadow(1px 1px 0 #334155);
+}
+
+.dotillion__feedback {
+  position: absolute;
+  top: calc(100% + 42px);
+  left: 50%;
+  width: min(240px, 80cqw);
+  transform: translateX(-50%);
+}
+
+.dotillion__card {
+  top: calc(var(--hook-depth) + 52px);
+}
+
+@keyframes dotillion-lower-hook {
+  from { height: calc(var(--from-depth) - var(--rod-top)); }
+  to { height: calc(var(--hook-depth) - var(--rod-top)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dotillion__line {
+    animation-duration: 1ms;
+  }
+}
+
+.dotillion__intro {
+  padding: 1.25rem 1.5rem;
+}
+
+.dotillion__preview-container.advent-popup__image {
+  width: calc(100% - 3rem);
+  max-width: 580px;
+  margin-inline: auto;
+  border: 1px solid #c5cbb9;
+  background: #79bee9;
+}
+
+.dotillion__preview-frame {
+  width: 100%;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.advent-popup__body.advent-popup__body--sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  padding: 1rem 1.5rem 1.25rem;
+  background: var(--color-dotbackground);
+}
+
+.advent-popup__body.advent-popup__body--sticky h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+}
+
+.advent-popup__body.advent-popup__body--sticky p {
+  font-size: 0.875rem;
+}
+
+.advent-popup__body--sticky .calendar-card__link {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.5rem;
+}
