@@ -218,7 +218,7 @@ export const Challenge = () => {
               <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold focus:outline-none">{practice ? `Du fikk ${game.score} lodd` : saveStatus === 'saved' ? `Du har ${game.score} lodd med i konkurransen!` : `Du fikk ${game.score} lodd denne runden`}</h2>
               <p className="mt-2">Du fisket deg {game.depth - INITIAL_DEPTH} meter ned.</p>
               <p role="status" className="mt-4 text-sm">
-                {practice ? 'Dette resultatet teller ikker, kun det første resultatet teller.' : saveStatus === 'saved' ? 'Loddene dine er registrert. Lykke til i trekningen!'
+                {practice ? 'Dette resultatet teller ikke, kun det første resultatet teller.' : saveStatus === 'saved' ? 'Loddene dine er registrert. Lykke til i trekningen!'
                   : saveStatus === 'duplicate' ? 'Dette mobilnummeret har allerede deltatt. Det første resultatet er beholdt.'
                     : saveStatus === 'error' ? 'Resultatet ble ikke lagret. Kunne ikke kontakte serveren.'
                       : 'Sender inn resultatet …'}
