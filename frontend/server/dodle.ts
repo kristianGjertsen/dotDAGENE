@@ -93,7 +93,12 @@ export async function playDodle(
       typeof input.name === 'string'
         ? input.name.trim().replace(/\s+/g, ' ')
         : '';
-    if (!name || name.length > 80 || /[\x00-\x1f<>]/.test(name))
+    if (
+      !name ||
+      name.length > 80 ||
+      /[<>]/.test(name) ||
+      Array.from(name).some((character) => character.charCodeAt(0) < 32)
+    )
       return { code: 400, body: { error: 'Skriv inn et navn på 1–80 tegn.' } };
     const mobile = normalizeMobile(input.mobile);
     if (!mobile)
