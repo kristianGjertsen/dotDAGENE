@@ -35,7 +35,7 @@ export const Popup = (props: DayPopupProps) => (
                   På Instagram: Lik innlegget og tagg 2 personer
                 </p>
                 <a
-                  href="https://www.instagram.com/dotdagene/"
+                  href="https://www.instagram.com/p/DgUsUohF-J5/?img_index=1"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-1 inline-block underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
