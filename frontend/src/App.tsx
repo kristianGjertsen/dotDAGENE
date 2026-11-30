@@ -11,6 +11,7 @@ import { AboutUsPage } from './pages/AboutUsPage/AboutUsPage';
 import { ContactPage } from './pages/ContactPage/ContactPage';
 import { PreviousDotdagenePage } from './pages/PreviousDotdagenePage/PreviousDotdagenePage';
 import routeManifest from './routes.json';
+import { RouteSeo } from './components/RouteSeo';
 import { AdventPage } from './pages/AdventPage/AdventPage';
 
 type RouteDefinition = {
@@ -50,6 +51,7 @@ export function App() {
   return (
     <Router>
       <ScrollManager />
+      <RouteSeo />
       <Routes>
         {routes.map(({ path }) => {
           const element = routeComponents[path];

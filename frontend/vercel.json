@@ -5,6 +5,26 @@
       "destination": "/api/event"
     },
     {
+      "source": "/advent",
+      "destination": "/advent/index.html"
+    },
+    {
+      "source": "/kontakt",
+      "destination": "/kontakt/index.html"
+    },
+    {
+      "source": "/forrige-dotdagene",
+      "destination": "/forrige-dotdagene/index.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/faq/index.html"
+    },
+    {
+      "source": "/om",
+      "destination": "/om/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/"
     }
