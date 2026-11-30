@@ -1,38 +1,50 @@
 [
   {
     "path": "/advent",
-    "lastmod": "2026-11-26",
+    "lastmod": "2026-11-30",
     "priority": 0.8,
-    "changefreq": "daily"
+    "changefreq": "daily",
+    "title": "Adventskalender | dotDAGENE",
+    "description": "Åpne adventskalenderen fra dotDAGENE og utforsk lukene med oppgaver og juleutfordringer."
   },
   {
     "path": "/",
-    "lastmod": "2026-08-17",
+    "lastmod": "2026-11-30",
     "priority": 1.0,
-    "changefreq": "weekly"
+    "changefreq": "weekly",
+    "title": "dotDAGENE – Helt nye Karrieredager på NTNU",
+    "description": "Møt IT-bedrifter på dotDAGENE, karrieredager for informatikkstudenter ved NTNU. 9.–10. februar 2027 i Realfagbygget på Gløshaugen i Trondheim."
   },
   {
     "path": "/kontakt",
-    "lastmod": "2026-08-17",
+    "lastmod": "2026-11-30",
     "priority": 0.8,
-    "changefreq": "weekly"
+    "changefreq": "weekly",
+    "title": "Kontakt og bedriftsdeltakelse | dotDAGENE",
+    "description": "Kontakt arrangørene av dotDAGENE og meld bedriftens interesse for stand og samarbeid på karrieredagene for informatikkstudenter ved NTNU."
   },
   {
     "path": "/forrige-dotdagene",
-    "lastmod": "2026-08-17",
+    "lastmod": "2026-11-30",
     "priority": 0.7,
-    "changefreq": "monthly"
+    "changefreq": "monthly",
+    "title": "dotDAGENE 2026 | Bedrifter og standkart",
+    "description": "Se tilbake på dotDAGENE 2026. Utforsk bedriftene som deltok og standkartet fra karrieredagene for informatikkstudenter ved NTNU."
   },
   {
     "path": "/faq",
-    "lastmod": "2026-08-17",
+    "lastmod": "2026-11-30",
     "priority": 0.8,
-    "changefreq": "weekly"
+    "changefreq": "weekly",
+    "title": "Spørsmål og svar om dotDAGENE | FAQ",
+    "description": "Finn svar på praktiske spørsmål om dotDAGENE for studenter og bedrifter, fra deltakelse og stands til kontakt med arrangørene."
   },
   {
     "path": "/om",
-    "lastmod": "2026-08-17",
+    "lastmod": "2026-11-30",
     "priority": 0.8,
-    "changefreq": "weekly"
+    "changefreq": "weekly",
+    "title": "Om oss og arrangørene | dotDAGENE",
+    "description": "Bli kjent med informatikkstudentene bak dotDAGENE ved NTNU og hvordan vi skaper møteplasser mellom IT-studenter og relevante arbeidsgivere."
   }
 ]

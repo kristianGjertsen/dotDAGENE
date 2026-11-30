@@ -51,8 +51,7 @@ export const HomePage = () => {
     <>
       <Header />
       <AppLayout>
-        {/* H1 For at google/bing skal kunne lese overskrift, ikke synlig på siden*/}
-        <h1 className="sr-only">dotDAGENE 2025</h1>
+        <h1 className="sr-only">dotDAGENE – karrieredager på NTNU</h1>
         <div className="my-10 px-3 text-center">
           <LinkButton
             link="/advent"

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && node generate-sitemap.mjs && vite build",
+    "build": "tsc -b && node generate-sitemap.mjs && vite build && node generate-seo.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test:contact": "tsx --test api/contact.test.ts",
