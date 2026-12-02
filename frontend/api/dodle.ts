@@ -1,6 +1,6 @@
 import { BlobNotFoundError, head, put } from '@vercel/blob';
 import { createHmac } from 'node:crypto';
-import { publicEntries } from './advent.js';
+import { publicEntries } from '../server/advent.js';
 import { encrypt, playDodle, type Completion } from '../server/dodle.js';
 
 export interface DotillionCompletion {

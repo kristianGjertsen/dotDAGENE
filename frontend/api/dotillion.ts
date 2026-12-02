@@ -4,7 +4,7 @@ import {
   hasDotillionParticipation,
   type DotillionCompletion,
 } from './dodle.js';
-import { publicEntries } from './advent.js';
+import { publicEntries } from '../server/advent.js';
 import { validateParticipant } from '../src/pages/AdventPage/days/2026-11-29/dotillionGame.js';
 
 interface ApiResponse {

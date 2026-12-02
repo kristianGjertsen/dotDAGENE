@@ -119,8 +119,7 @@
   overflow-wrap: anywhere;
   line-height: 1.65;
 }
-.calendar-card__link,
-.advent-page__notice button {
+.calendar-card__link {
   display: inline-block;
   background: var(--color-primary);
   color: white;
@@ -132,8 +131,7 @@
 .calendar-card__link:hover {
   background: var(--color-footer);
 }
-.calendar-card__link:focus-visible,
-.advent-page__notice button:focus-visible {
+.calendar-card__link:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 4px;
 }
