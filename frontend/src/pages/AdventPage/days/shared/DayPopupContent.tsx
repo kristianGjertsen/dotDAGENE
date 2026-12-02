@@ -42,6 +42,9 @@ export const DayPopupContent = ({
             <a
               className="calendar-card__link"
               href={entry.link}
+              {...(/^https?:\/\//.test(entry.link)
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {})}
               onClick={onClose}
             >
               {entry.linkLabel}
@@ -50,7 +53,7 @@ export const DayPopupContent = ({
         ))}
       {entry.status === 'finished' && (
         <p className="calendar-card__closed">
-          Denne luken er avsluttet. Takk for at du fulgte med!
+          Denne luken er avsluttet.
         </p>
       )}
     </div>
