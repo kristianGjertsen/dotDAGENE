@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-11-29",
-    "status": "published",
+    "status": "finished",
     "title": "dotillion",
     "description": "Svar på fire julespørsmål. \n Det første innsendte resultatet teller",
     "link": "",
@@ -9,11 +9,11 @@
   },
   {
     "date": "2026-12-02",
-    "status": "coming",
-    "title": "",
-    "description": "",
-    "link": "",
-    "linkLabel": "Delta her"
+    "status": "published",
+    "title": "Gavekort på Bunnpris",
+    "description": "Følg instruksjonene i innlegget på Instagram for å være med i trekningen.",
+    "link": "https://www.instagram.com/p/Dgcbxi6l8_n/?img_index=2",
+    "linkLabel": "Gå til Instagram ↗"
   },
   {
     "date": "2026-12-06",

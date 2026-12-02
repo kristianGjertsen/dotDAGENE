@@ -165,8 +165,10 @@
 }
 
 .advent-gift--finished {
-  background: #64715f;
-  --gift-ribbon: #d9ded2;
+  background: #74766f;
+  border-color: #4a4b47;
+  --gift-ribbon: #b9bab5;
+  filter: grayscale(1);
 }
 
 .advent-gift__icon {
@@ -201,18 +203,6 @@
 .advent-gift__status-label {
   font-size: 0.7rem;
   font-weight: 600;
-}
-
-.advent-gift__action {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: clamp(0.85rem, 1.6vw, 1.2rem);
-  font-weight: 700;
-}
-
-.advent-gift__action svg {
-  flex-shrink: 0;
 }
 
 @media (min-width: 640px) {

@@ -4,6 +4,7 @@ import {
   hasDotillionParticipation,
   type DotillionCompletion,
 } from './dodle.js';
+import { publicEntries } from './advent.js';
 import { validateParticipant } from '../src/pages/AdventPage/days/2026-11-29/dotillionGame.js';
 
 interface ApiResponse {
@@ -12,9 +13,14 @@ interface ApiResponse {
   json(body: unknown): unknown;
 }
 
+const isDotillionOpen = () =>
+  publicEntries().find((entry) => entry.date === '2026-11-29')?.status ===
+  'published';
+
 export function createDotillionHandler(
   save: (result: DotillionCompletion) => Promise<void> = saveCompletion,
   check: (mobile: string) => Promise<boolean> = hasDotillionParticipation,
+  isOpen: () => boolean = () => true,
 ) {
   return async (req: { method?: string; body?: unknown }, res: ApiResponse) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -53,6 +59,8 @@ export function createDotillionHandler(
           });
       }
     }
+    if (!isOpen())
+      return res.status(403).json({ error: 'Denne luken er avsluttet.' });
     const participant =
       typeof input.name === 'string' && typeof input.mobile === 'string'
         ? validateParticipant(input.name, input.mobile)
@@ -94,4 +102,8 @@ export function createDotillionHandler(
   };
 }
 
-export default createDotillionHandler();
+export default createDotillionHandler(
+  saveCompletion,
+  hasDotillionParticipation,
+  isDotillionOpen,
+);

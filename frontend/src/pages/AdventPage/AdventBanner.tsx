@@ -1,5 +1,5 @@
 import './AdventBanner.css';
-import { ArrowRight, Check, LockKeyhole } from 'lucide-react';
+import { Check, LockKeyhole } from 'lucide-react';
 
 import type { AdventEntry } from './types';
 
@@ -48,12 +48,6 @@ export const AdventBanner = ({
               <span className="advent-gift__status-label">
                 {entry.status === 'published' ? 'Åpen nå' : entry.status === 'finished' ? 'Avsluttet' : 'Lukket'}
               </span>
-              {entry.status !== 'coming' && (
-                <span className="advent-gift__action">
-                  {entry.status === 'published' ? 'Spill nå' : 'Se innhold'}
-                  <ArrowRight size={18} aria-hidden="true" />
-                </span>
-              )}
             </span>
           </button>
         );
