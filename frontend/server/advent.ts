@@ -1,17 +1,22 @@
 import entries from '../content/advent.json' with { type: 'json' };
 import type { AdventEntry } from '../src/pages/AdventPage/types.js';
 
+type SourceEntry = Omit<AdventEntry, 'status'> & { status: string };
+
 // Draft content stays on the server, including after its calendar date.
-export function publicEntries(source = entries): AdventEntry[] {
+// The calendar page gets only this filtered list, baked in at build time.
+export function publicEntries(source: SourceEntry[] = entries): AdventEntry[] {
   return source.map((entry) => {
+    const title = entry.title?.trim() ?? '';
+    const description = entry.description?.trim() ?? '';
     if (
       !['published', 'finished'].includes(entry.status) ||
-      !entry.title.trim() ||
-      !entry.description.trim()
+      !title ||
+      !description
     ) {
       return { date: entry.date, status: 'coming' };
     }
-    const link = /^(https?:\/\/|\/(?!\/))/.test(entry.link)
+    const link = /^(https?:\/\/|\/(?!\/))/.test(entry.link ?? '')
       ? entry.link
       : undefined;
     return {
@@ -24,19 +29,4 @@ export function publicEntries(source = entries): AdventEntry[] {
         : {}),
     };
   });
-}
-
-type Response = {
-  setHeader(name: string, value: string): void;
-  status(code: number): Response;
-  json(body: unknown): unknown;
-};
-
-export default function handler(req: { method?: string }, res: Response) {
-  res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-  return res.status(200).json(publicEntries());
 }

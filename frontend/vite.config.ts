@@ -3,7 +3,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ViteDevServer } from 'vite';
-import { publicEntries } from './api/advent';
+import { publicEntries } from './server/advent';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { playDodle } from './server/dodle';
 import { hasDotillionParticipation, saveCompletion } from './api/dodle';
@@ -74,6 +76,30 @@ function createLocalEmailClient(): EmailClient {
         to: [testEmail],
         subject: `[LOCAL TEST] ${payload.subject}`,
       });
+    },
+  };
+}
+
+const adventJson = fileURLToPath(
+  new URL('./content/advent.json', import.meta.url),
+);
+
+// Bakes only the public calendar entries into the bundle, so drafts never
+// reach the browser and the page needs no API call.
+function adventEntriesPlugin() {
+  const id = 'virtual:advent-entries';
+  return {
+    name: 'advent-entries',
+    resolveId(source: string) {
+      return source === id ? '\0' + id : undefined;
+    },
+    load(this: { addWatchFile(file: string): void }, loadId: string) {
+      if (loadId !== '\0' + id) return;
+      this.addWatchFile(adventJson);
+      const entries = publicEntries(
+        JSON.parse(readFileSync(adventJson, 'utf8')),
+      );
+      return `export default ${JSON.stringify(entries)};`;
     },
   };
 }
@@ -202,11 +228,6 @@ function localContactApiPlugin() {
           );
         }
       });
-      server.middlewares.use('/api/advent', (_req, res) => {
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-store');
-        res.end(JSON.stringify(publicEntries()));
-      });
       const contactHandler = createContactHandler(createLocalEmailClient());
 
       server.middlewares.use(
@@ -224,5 +245,10 @@ function localContactApiPlugin() {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localContactApiPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    adventEntriesPlugin(),
+    localContactApiPlugin(),
+  ],
 });
