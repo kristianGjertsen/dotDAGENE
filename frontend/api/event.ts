@@ -134,7 +134,10 @@ export default async function handler(req: EventRequest, res: EventResponse) {
     const ics = buildICS();
 
     res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
-    res.setHeader('Content-Disposition', 'inline; filename="dotdagene-stands.ics"');
+    res.setHeader(
+      'Content-Disposition',
+      'inline; filename="dotdagene-stands.ics"',
+    );
     return res.status(200).send(ics);
   } catch (err) {
     console.error('event-api error:', err);

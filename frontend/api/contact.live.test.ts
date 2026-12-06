@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import 'dotenv/config';
-import { createContactHandler, createResendClient, type ContactResponse, type EmailClient } from './contact.ts';
+import {
+  createContactHandler,
+  createResendClient,
+  type ContactResponse,
+  type EmailClient,
+} from './contact.ts';
 
 const liveTestRecipient = process.env.LOCAL_TEST_EMAIL;
 
@@ -46,9 +51,15 @@ function createLiveTestEmailClient(): EmailClient {
 }
 
 test('sender ekte testmail via Resend til testadressen fra .env', async () => {
-  assert.ok(liveTestRecipient, 'LOCAL_TEST_EMAIL må være satt i .env eller miljøet.');
+  assert.ok(
+    liveTestRecipient,
+    'LOCAL_TEST_EMAIL må være satt i .env eller miljøet.',
+  );
   assert.match(liveTestRecipient, /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
-  assert.ok(process.env.RESEND_API_KEY, 'RESEND_API_KEY må være satt for live-test.');
+  assert.ok(
+    process.env.RESEND_API_KEY,
+    'RESEND_API_KEY må være satt for live-test.',
+  );
 
   const handler = createContactHandler(createLiveTestEmailClient());
   const res = createResponse();

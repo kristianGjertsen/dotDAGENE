@@ -106,7 +106,7 @@ export const AdventPopup = ({
         />
       ) : view === 'complete' && canStart ? (
         <div className="advent-popup__body">
-          <h2 id="package-title">Challenge fullført!</h2>
+          <h2 id="package-title">Fullført!</h2>
           <p id="package-description">Bra jobbet! Du har løst oppgaven.</p>
           <button
             type="button"

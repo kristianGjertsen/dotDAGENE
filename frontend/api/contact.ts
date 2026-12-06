@@ -66,7 +66,15 @@ function validatePayload(body: ContactPayload) {
   return null;
 }
 
-function buildEmails(body: Required<Pick<ContactPayload, 'bedriftsnavn' | 'kontaktperson' | 'stilling' | 'epost'>> & Pick<ContactPayload, 'melding'>) {
+function buildEmails(
+  body: Required<
+    Pick<
+      ContactPayload,
+      'bedriftsnavn' | 'kontaktperson' | 'stilling' | 'epost'
+    >
+  > &
+    Pick<ContactPayload, 'melding'>,
+) {
   const { bedriftsnavn, kontaktperson, stilling, epost, melding } = body;
 
   return [
@@ -113,7 +121,9 @@ export function createResendClient(): EmailClient {
   };
 }
 
-export function createContactHandler(emailClient: EmailClient = createResendClient()) {
+export function createContactHandler(
+  emailClient: EmailClient = createResendClient(),
+) {
   return async function handler(req: ContactRequest, res: ContactResponse) {
     try {
       if (req.method !== 'POST') return res.status(405).end();
@@ -131,7 +141,12 @@ export function createContactHandler(emailClient: EmailClient = createResendClie
       }
 
       const emails = buildEmails(
-        body as Required<Pick<ContactPayload, 'bedriftsnavn' | 'kontaktperson' | 'stilling' | 'epost'>> &
+        body as Required<
+          Pick<
+            ContactPayload,
+            'bedriftsnavn' | 'kontaktperson' | 'stilling' | 'epost'
+          >
+        > &
           Pick<ContactPayload, 'melding'>,
       );
 
@@ -146,6 +161,9 @@ export function createContactHandler(emailClient: EmailClient = createResendClie
   };
 }
 
-export default async function handler(req: ContactRequest, res: ContactResponse) {
+export default async function handler(
+  req: ContactRequest,
+  res: ContactResponse,
+) {
   return createContactHandler()(req, res);
 }

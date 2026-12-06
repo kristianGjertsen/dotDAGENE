@@ -4,7 +4,7 @@ import {
   hasDotillionParticipation,
   type DotillionCompletion,
 } from './dodle.js';
-import { publicEntries } from '../server/advent.js';
+import { isDayOpen } from '../server/advent.js';
 import { validateParticipant } from '../src/pages/AdventPage/days/2026-11-29/dotillionGame.js';
 
 interface ApiResponse {
@@ -13,9 +13,7 @@ interface ApiResponse {
   json(body: unknown): unknown;
 }
 
-const isDotillionOpen = () =>
-  publicEntries().find((entry) => entry.date === '2026-11-29')?.status ===
-  'published';
+const isDotillionOpen = () => isDayOpen('2026-11-29');
 
 export function createDotillionHandler(
   save: (result: DotillionCompletion) => Promise<void> = saveCompletion,
@@ -40,6 +38,9 @@ export function createDotillionHandler(
       string,
       unknown
     >;
+    // A finished calendar door answers nothing, not even participation checks.
+    if (!isOpen())
+      return res.status(403).json({ error: 'Denne luken er avsluttet.' });
     if (input.action === 'status') {
       const participant =
         typeof input.mobile === 'string'
@@ -52,15 +53,11 @@ export function createDotillionHandler(
           .status(200)
           .json({ participated: await check(participant.mobile) });
       } catch {
-        return res
-          .status(503)
-          .json({
-            error: 'Kunne ikke sjekke tidligere deltakelse. Prøv igjen.',
-          });
+        return res.status(503).json({
+          error: 'Kunne ikke sjekke tidligere deltakelse. Prøv igjen.',
+        });
       }
     }
-    if (!isOpen())
-      return res.status(403).json({ error: 'Denne luken er avsluttet.' });
     const participant =
       typeof input.name === 'string' && typeof input.mobile === 'string'
         ? validateParticipant(input.name, input.mobile)
