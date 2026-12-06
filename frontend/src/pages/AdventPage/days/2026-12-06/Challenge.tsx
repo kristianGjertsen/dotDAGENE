@@ -1,4 +1,10 @@
-import { useRef, useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type FormEvent,
+} from 'react';
 import type { ChallengeProps } from '../types';
 import { MAX_ATTEMPTS, normalizeWord, type LetterState } from './logic';
 import './Dodle.css';
@@ -24,8 +30,7 @@ const SUBMITTED_KEY = 'dotdagene-dodle-2026-12-06-submitted';
 type Saved = 'saved' | 'preview' | 'already';
 const savedMessages: Record<Saved, string> = {
   saved: 'Resultatet er lagret. Du er med i konkurransen!',
-  already:
-    'Du er allerede med i konkurransen, så denne runden sendes ikke inn. Du kan likevel spille så mye du vil.',
+  already: 'Du er allerede med i konkurransen, så denne runden sendes ikke inn',
   preview: 'Test fullført. Lokal forhåndsvisning lagrer ikke resultater.',
 };
 
@@ -74,6 +79,10 @@ function loadWonGame(): GameView | null {
   }
 }
 
+// Phones get the on-screen keyboard below; forcing focus there would open the
+// system keyboard on top of it, so only mouse-and-keyboard devices keep focus.
+const keepsFocus = () => window.matchMedia('(pointer: fine)').matches;
+
 async function request<T>(body: unknown): Promise<T> {
   const response = await fetch('/api/dodle', {
     method: 'POST',
@@ -85,7 +94,7 @@ async function request<T>(body: unknown): Promise<T> {
   return data;
 }
 
-export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
+export const Challenge: ComponentType<ChallengeProps> = () => {
   const [game, setGame] = useState<GameView | null>(loadWonGame);
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
@@ -123,8 +132,13 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
       setBusy(false);
     }
   }
-  function start(event: FormEvent) {
-    event.preventDefault();
+  // Keep the guess field focused while playing, so typing always lands there.
+  useEffect(() => {
+    if (game?.status === 'playing' && !busy && keepsFocus())
+      input.current?.focus();
+  }, [game, busy]);
+
+  function newGame() {
     void run(async () => {
       const next = await request<GameView>({
         action: 'start',
@@ -135,6 +149,44 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
       setSaved(null);
       remember(next);
     });
+  }
+  function start(event: FormEvent) {
+    event.preventDefault();
+    newGame();
+  }
+  // Starts straight away with the same name and number; the form only returns
+  // when they are unknown, such as after a page reload.
+  function playAgain() {
+    if (name.trim() && normalizeMobile(mobile)) newGame();
+    else reset();
+  }
+  // Sent automatically with no button, so brief network or storage failures
+  // are retried here. A retry is safe: the server keeps one entry per mobile.
+  async function sendComplete(token: string) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await request<{
+          saved: boolean;
+          preview: boolean;
+          alreadySubmitted?: boolean;
+        }>({ action: 'complete', token, mobile });
+      } catch (error) {
+        if (attempt === 3) throw error;
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+      }
+    }
+  }
+  async function submitWin(token: string) {
+    const result = await sendComplete(token);
+    if (result.alreadySubmitted) {
+      rememberSubmitted(normalizedMobile);
+      setSaved('already');
+      return;
+    }
+    if (!result.saved && !result.preview)
+      throw new Error('Resultatet ble ikke lagret. Prøv igjen.');
+    if (result.saved) rememberSubmitted(normalizedMobile);
+    setSaved(result.saved ? 'saved' : 'preview');
   }
   function submitGuess(event?: FormEvent) {
     event?.preventDefault();
@@ -162,7 +214,8 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
               .join(', ')
           : '',
       );
-      input.current?.focus();
+      // The first win is sent in at once; later wins are never sent.
+      if (next.status === 'won' && !alreadyIn) await submitWin(next.token);
     });
   }
   function reset() {
@@ -220,12 +273,7 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
             required
             disabled={busy}
           />
-          <p className="dodle__hint">
-            Når du klarer ordet, kan du sende inn navn, mobilnummer og
-            fullført-status til konkurransen. Du kan prøve så mange ganger du
-            vil: tapte spill sendes ikke inn, og bare første gang du klarer
-            ordet blir lagret.
-          </p>
+
           <button
             className="calendar-card__link"
             disabled={busy || !name.trim() || !normalizeMobile(mobile)}
@@ -285,12 +333,23 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
                   autoCapitalize="none"
                   spellCheck={false}
                   readOnly={busy}
+                  onBlur={(e) => {
+                    // Clicks on empty space hand focus back; tabbing to a
+                    // button or the close button still works.
+                    if (!e.relatedTarget && keepsFocus())
+                      requestAnimationFrame(() => input.current?.focus());
+                  }}
                 />
                 <button className="calendar-card__link" disabled={busy}>
                   {busy ? 'Sjekker …' : 'Gjett'}
                 </button>
               </form>
-              <div className="dodle__keyboard" aria-label="Norsk tastatur">
+              <div
+                className="dodle__keyboard"
+                aria-label="Norsk tastatur"
+                // Pressing on-screen keys must not take focus from the field.
+                onMouseDown={(e) => e.preventDefault()}
+              >
                 {['qwertyuiopå', 'asdfghjkløæ', 'zxcvbnm'].map((row, i) => (
                   <div key={row} className="dodle__keys">
                     {i === 2 && (
@@ -337,76 +396,21 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
             <div role="status" className="mt-5">
               <h3 className="text-xl font-bold">Du klarte det, {game.name}!</h3>
               <p>Du fant ordet på {game.guesses.length} forsøk.</p>
-              {!game.hasMobile && !shownSaved && (
-                <div className="mt-4">
-                  <label htmlFor="dodle-result-mobile">Mobilnummer</label>
-                  <input
-                    id="dodle-result-mobile"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                    maxLength={30}
-                    placeholder="8 siffer, eventuelt +47"
-                    required
-                    disabled={busy}
-                  />
-                </div>
-              )}
               {shownSaved ? (
-                <>
-                  <p>{savedMessages[shownSaved]}</p>
-                  <button className="calendar-card__link" onClick={onComplete}>
-                    Ferdig
-                  </button>
-                  <button
-                    type="button"
-                    className="calendar-card__link"
-                    onClick={reset}
-                  >
-                    Spill igjen
-                  </button>
-                </>
+                <p>{savedMessages[shownSaved]}</p>
               ) : (
+                busy && <p>Sender inn …</p>
+              )}
+              <div className="mt-2 flex flex-wrap justify-center gap-3">
                 <button
+                  type="button"
                   className="calendar-card__link"
                   disabled={busy}
-                  onClick={() =>
-                    void run(async () => {
-                      if (import.meta.env.DEV)
-                        console.info(
-                          '[Dodle] Sender fullført-status til serveren.',
-                        );
-                      const result = await request<{
-                        saved: boolean;
-                        preview: boolean;
-                        alreadySubmitted?: boolean;
-                      }>({ action: 'complete', token: game.token, mobile });
-                      if (result.alreadySubmitted) {
-                        rememberSubmitted(normalizedMobile);
-                        setSaved('already');
-                        return;
-                      }
-                      if (!result.saved && !result.preview)
-                        throw new Error(
-                          'Resultatet ble ikke lagret. Prøv igjen.',
-                        );
-                      if (import.meta.env.DEV)
-                        console.info(
-                          '[Dodle] Innsending:',
-                          result.saved
-                            ? 'lagret i Blob'
-                            : 'kun forhåndsvisning',
-                        );
-                      if (result.saved) rememberSubmitted(normalizedMobile);
-                      setSaved(result.saved ? 'saved' : 'preview');
-                    })
-                  }
+                  onClick={playAgain}
                 >
-                  {busy ? 'Sender inn …' : 'Send inn at jeg klarte det'}
+                  Spill igjen
                 </button>
-              )}
+              </div>
             </div>
           )}
           {game.status === 'lost' && (
@@ -416,8 +420,13 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
                 Dette spillet blir ikke sendt inn. Du kan prøve igjen med et
                 nytt ord.
               </p>
-              <button className="calendar-card__link" onClick={reset}>
-                Prøv et nytt ord
+              <button
+                type="button"
+                className="calendar-card__link"
+                disabled={busy}
+                onClick={playAgain}
+              >
+                {busy ? 'Starter …' : 'Prøv et nytt ord'}
               </button>
             </div>
           )}
@@ -426,16 +435,6 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
       <p className="dodle__feedback" role="status">
         {message}
       </p>
-      <div className="dodle__actions">
-        <button
-          type="button"
-          className="calendar-card__link"
-          onClick={onBack}
-          disabled={busy}
-        >
-          Tilbake til pakken
-        </button>
-      </div>
     </div>
   );
 };

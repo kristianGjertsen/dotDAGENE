@@ -9,7 +9,7 @@
   },
   {
     "date": "2026-12-02",
-    "status": "published",
+    "status": "finished",
     "title": "Gavekort på Bunnpris",
     "description": "Følg instruksjonene i innlegget på Instagram for å være med i trekningen.",
     "link": "https://www.instagram.com/p/Dgcbxi6l8_n/?img_index=2",
@@ -18,8 +18,8 @@
   {
     "date": "2026-12-06",
     "status": "published",
-    "title": "Dodle – gjett juleordet",
-    "description": "Skriv inn navn og mobilnummer, og gjett juleordet på seks forsøk. Grønne bokstaver står riktig, gule finnes et annet sted i ordet, og grå er ikke med. Du kan prøve så mange ganger du vil. Første gang du klarer ordet, kan du sende det inn og bli med i konkurransen.",
+    "title": "Dodle",
+    "description": "Du kan prøve flere ganger",
     "link": "",
     "linkLabel": "Delta her"
   },

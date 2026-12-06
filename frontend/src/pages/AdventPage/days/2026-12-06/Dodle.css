@@ -1,9 +1,12 @@
 .dodle {
   max-width: 35rem;
   margin: auto;
+  text-align: center;
 }
+/* Forms line up with the board's width, so everything shares one centre line. */
 .dodle form {
-  margin-top: 1rem;
+  max-width: 21rem;
+  margin: 1rem auto 0;
 }
 .dodle label {
   display: block;
@@ -17,6 +20,12 @@
   color: black;
   padding: 0.75rem;
   font-size: 1rem;
+}
+.dodle #dodle-guess {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  font-weight: 700;
 }
 .dodle input:focus-visible,
 .dodle button:focus-visible {
