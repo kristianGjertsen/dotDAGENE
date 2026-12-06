@@ -77,16 +77,46 @@ export function gameView(game: Game, secret: string) {
     status: won ? 'won' : lost ? 'lost' : 'playing',
   };
 }
-export async function playDodle(
-  body: unknown,
-  options: {
-    secret: string;
-    save: (result: Completion) => Promise<void>;
-    preview?: boolean;
-    loadWords?: () => Promise<string[]>;
-    validateWord?: (word: string) => Promise<boolean>;
-  },
-) {
+type PlayOptions = {
+  secret: string;
+  save: (result: Completion) => Promise<void>;
+  preview?: boolean;
+  loadWords?: () => Promise<string[]>;
+  validateWord?: (word: string) => Promise<boolean>;
+};
+export type Submission = {
+  saved: boolean;
+  preview: boolean;
+  alreadySubmitted?: true;
+};
+
+// Stores a won game; only the first win per mobile number is kept.
+async function submitWin(
+  game: Game,
+  mobile: string,
+  options: PlayOptions,
+): Promise<Submission> {
+  if (options.preview) return { saved: false, preview: true };
+  try {
+    await options.save({
+      id: game.id,
+      name: game.name,
+      mobile,
+      word: game.answer,
+      challenge: 'dodle-2026-12-06',
+      completed: true,
+      completedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    // A later win from the same mobile number is fine, but is not stored.
+    if (error instanceof DuplicateParticipationError)
+      return { saved: false, preview: false, alreadySubmitted: true };
+    throw error;
+  }
+  return { saved: true, preview: false };
+}
+
+export async function playDodle(body: unknown, options: PlayOptions) {
   if (!body || typeof body !== 'object')
     return { code: 400, body: { error: 'Ugyldig forespørsel.' } };
   const input = body as Record<string, unknown>;
@@ -165,31 +195,7 @@ export async function playDodle(
         code: 400,
         body: { error: 'Legg til mobilnummer før du sender inn resultatet.' },
       };
-    if (!options.preview) {
-      try {
-        await options.save({
-          id: game.id,
-          name: game.name,
-          mobile,
-          word: game.answer,
-          challenge: 'dodle-2026-12-06',
-          completed: true,
-          completedAt: new Date().toISOString(),
-        });
-      } catch (error) {
-        // A later win from the same mobile number is fine, but is not stored.
-        if (error instanceof DuplicateParticipationError)
-          return {
-            code: 200,
-            body: { saved: false, preview: false, alreadySubmitted: true },
-          };
-        throw error;
-      }
-    }
-    return {
-      code: 200,
-      body: { saved: !options.preview, preview: !!options.preview },
-    };
+    return { code: 200, body: await submitWin(game, mobile, options) };
   }
   if (input.action !== 'guess')
     return { code: 400, body: { error: 'Ukjent handling.' } };
@@ -204,29 +210,30 @@ export async function playDodle(
       code: 400,
       body: { error: 'Skriv et norsk ord på fem bokstaver.' },
     };
-  try {
-    // The answer is always accepted, so a word list entry the dictionary
-    // lacks can never make the game unwinnable.
-    if (
-      word !== game.answer &&
-      !(await (options.validateWord ?? isValidWord)(word))
-    ) {
-      return {
-        code: 400,
-        body: {
-          error: 'Ordet finnes ikke i den norske ordboken. Prøv et annet.',
-        },
-      };
-    }
-  } catch {
+  // The answer is always accepted, so a word list entry the dictionary
+  // lacks can never make the game unwinnable.
+  if (
+    word !== game.answer &&
+    !(await (options.validateWord ?? isValidWord)(word))
+  )
     return {
-      code: 503,
+      code: 400,
       body: {
-        error:
-          'Ordboken er utilgjengelig akkurat nå. Prøv igjen. Forsøket er ikke brukt.',
+        error: 'Ordet finnes ikke i den norske ordboken. Prøv et annet.',
       },
     };
-  }
   game.guesses.push(word);
-  return { code: 200, body: gameView(game, options.secret) };
+  const view = gameView(game, options.secret);
+  const mobile = normalizeMobile(game.mobile);
+  if (word !== game.answer || !mobile) return { code: 200, body: view };
+  // The winning guess is stored in the same request, so there is no wait for a
+  // second one. If storage fails, the client retries with action 'complete'.
+  const submission = await submitWin(game, mobile, options).catch((error) => {
+    console.error(
+      '[Dodle] Lagring ved seier feilet:',
+      error instanceof Error ? error.name : 'Unknown error',
+    );
+    return null;
+  });
+  return { code: 200, body: { ...view, submission } };
 }

@@ -16,6 +16,13 @@ interface GameView {
   hasMobile?: boolean;
   guesses: { word: string; scores: LetterState[] }[];
   status: 'playing' | 'won' | 'lost';
+  // Present on the winning guess: the server stored the win in that request.
+  submission?: Submission | null;
+}
+interface Submission {
+  saved: boolean;
+  preview: boolean;
+  alreadySubmitted?: boolean;
 }
 const STORAGE_KEY = 'dotdagene-dodle-2026-12-06';
 const stateLabels = {
@@ -165,19 +172,15 @@ export const Challenge: ComponentType<ChallengeProps> = () => {
   async function sendComplete(token: string) {
     for (let attempt = 1; ; attempt++) {
       try {
-        return await request<{
-          saved: boolean;
-          preview: boolean;
-          alreadySubmitted?: boolean;
-        }>({ action: 'complete', token, mobile });
+        return await request<Submission>({ action: 'complete', token, mobile });
       } catch (error) {
         if (attempt === 3) throw error;
         await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
       }
     }
   }
-  async function submitWin(token: string) {
-    const result = await sendComplete(token);
+  async function submitWin(token: string, stored?: Submission | null) {
+    const result = stored ?? (await sendComplete(token));
     if (result.alreadySubmitted) {
       rememberSubmitted(normalizedMobile);
       setSaved('already');
@@ -214,8 +217,10 @@ export const Challenge: ComponentType<ChallengeProps> = () => {
               .join(', ')
           : '',
       );
-      // The first win is sent in at once; later wins are never sent.
-      if (next.status === 'won' && !alreadyIn) await submitWin(next.token);
+      // The server stores the win with the winning guess. Only when that
+      // failed does the client send it again; later wins are never sent.
+      if (next.status === 'won' && (next.submission || !alreadyIn))
+        await submitWin(next.token, next.submission);
     });
   }
   function reset() {
