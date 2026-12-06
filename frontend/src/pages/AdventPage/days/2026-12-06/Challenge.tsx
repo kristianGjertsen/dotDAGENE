@@ -207,16 +207,6 @@ export const Challenge: ComponentType<ChallengeProps> = () => {
       });
       remember(next);
       setGuess('');
-      setMessage(
-        next.status === 'playing'
-          ? next.guesses
-              .at(-1)!
-              .scores.map(
-                (score, i) => `${word[i].toUpperCase()}: ${stateLabels[score]}`,
-              )
-              .join(', ')
-          : '',
-      );
       // The server stores the win with the winning guess. Only when that
       // failed does the client send it again; later wins are never sent.
       if (next.status === 'won' && (next.submission || !alreadyIn))
