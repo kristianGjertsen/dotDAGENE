@@ -1,22 +1,11 @@
 import { normalizeWord } from '../src/pages/AdventPage/days/2026-12-06/logic.js';
+// Every five-letter Bokmål form in Norsk Ordbank (Språkbanken, 2022-02-01,
+// CC BY 4.0), so guesses are checked locally without calling ord.uib.no.
+// Regenerate with scripts/build-dodle-dictionary.py.
+import words from './dodleDictionary.json' with { type: 'json' };
 
-export async function isValidWord(
-  word: string,
-  fetcher: typeof fetch = fetch,
-): Promise<boolean> {
-  const normalized = normalizeWord(word);
-  if (!/^[a-zæøå]{5}$/.test(normalized)) return false;
+const dictionary = new Set<string>(words);
 
-  const response = await fetcher(
-    `https://ord.uib.no/api/articles?w=${encodeURIComponent(normalized)}&dict=bm&scope=ei`,
-    { signal: AbortSignal.timeout(8000) },
-  );
-  if (!response.ok) throw new Error('Dictionary unavailable');
-  const data: unknown = await response.json();
-  // Exact headwords (e) and inflected forms (i), never fuzzy suggestions.
-  const articles = (data as { articles?: { bm?: unknown } } | null)?.articles
-    ?.bm;
-  if (!Array.isArray(articles))
-    throw new Error('Unexpected dictionary response');
-  return articles.length > 0;
+export async function isValidWord(word: string): Promise<boolean> {
+  return dictionary.has(normalizeWord(word));
 }
