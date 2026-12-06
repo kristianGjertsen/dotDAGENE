@@ -5,6 +5,9 @@ type SourceEntry = Omit<AdventEntry, 'status'> & { status: string };
 
 // Draft content stays on the server, including after its calendar date.
 // The calendar page gets only this filtered list, baked in at build time.
+export const isDayOpen = (date: string) =>
+  publicEntries().find((entry) => entry.date === date)?.status === 'published';
+
 export function publicEntries(source: SourceEntry[] = entries): AdventEntry[] {
   return source.map((entry) => {
     const title = entry.title?.trim() ?? '';

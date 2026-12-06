@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ViteDevServer } from 'vite';
-import { publicEntries } from './server/advent';
+import { isDayOpen, publicEntries } from './server/advent';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
@@ -122,12 +122,16 @@ function localContactApiPlugin() {
       console.info(
         `[Dodle] Blob-lagring: ${blobConfig.token ? 'tilkoblet' : 'mangler BLOB_READ_WRITE_TOKEN i frontend/.env.local'}`,
       );
-      const checkWord = createCheckWordHandler(() =>
-        loadDotillionQuestions(blobConfig.token),
+      // Same opening rules as production (read when the dev server starts).
+      const isDotillionOpen = () => isDayOpen('2026-11-29');
+      const checkWord = createCheckWordHandler(
+        () => loadDotillionQuestions(blobConfig.token),
+        isDotillionOpen,
       );
       const dotillion = createDotillionHandler(
         (result) => saveCompletion(result, blobConfig),
         (mobile) => hasDotillionParticipation(mobile, blobConfig),
+        isDotillionOpen,
       );
       for (const [path, handler] of [
         ['/api/check-word', checkWord],

@@ -101,7 +101,10 @@ test('avviser ugyldig e-post uten å sende e-post', async () => {
   const handler = createContactHandler(client);
   const res = createResponse();
 
-  await handler({ method: 'POST', body: { ...validPayload, epost: 'ikke-en-epost' } }, res);
+  await handler(
+    { method: 'POST', body: { ...validPayload, epost: 'ikke-en-epost' } },
+    res,
+  );
 
   assert.equal(res.statusCode, 400);
   assert.deepEqual(res.body, { error: 'Ugyldig e-post' });

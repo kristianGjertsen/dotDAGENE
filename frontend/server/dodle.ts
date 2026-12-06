@@ -8,12 +8,14 @@ import {
 } from 'node:crypto';
 import { loadDodleWords, parseDodleWords } from './dodleWords.js';
 import { isValidWord } from './dictionary.js';
-import { normalizeMobile } from '../src/pages/AdventPage/days/2026-12-09/mobile.js';
+import { normalizeMobile } from '../src/pages/AdventPage/days/2026-12-06/mobile.js';
 import {
   MAX_ATTEMPTS,
   normalizeWord,
   scoreGuess,
-} from '../src/pages/AdventPage/days/2026-12-09/logic.js';
+} from '../src/pages/AdventPage/days/2026-12-06/logic.js';
+
+export class DuplicateParticipationError extends Error {}
 
 export interface Game {
   id: string;
@@ -28,7 +30,7 @@ export interface Completion {
   name: string;
   mobile: string;
   word: string;
-  challenge: 'dodle-2026-12-09';
+  challenge: 'dodle-2026-12-06';
   completed: true;
   completedAt: string;
 }
@@ -163,16 +165,27 @@ export async function playDodle(
         code: 400,
         body: { error: 'Legg til mobilnummer før du sender inn resultatet.' },
       };
-    if (!options.preview)
-      await options.save({
-        id: game.id,
-        name: game.name,
-        mobile,
-        word: game.answer,
-        challenge: 'dodle-2026-12-09',
-        completed: true,
-        completedAt: new Date().toISOString(),
-      });
+    if (!options.preview) {
+      try {
+        await options.save({
+          id: game.id,
+          name: game.name,
+          mobile,
+          word: game.answer,
+          challenge: 'dodle-2026-12-06',
+          completed: true,
+          completedAt: new Date().toISOString(),
+        });
+      } catch (error) {
+        // A later win from the same mobile number is fine, but is not stored.
+        if (error instanceof DuplicateParticipationError)
+          return {
+            code: 200,
+            body: { saved: false, preview: false, alreadySubmitted: true },
+          };
+        throw error;
+      }
+    }
     return {
       code: 200,
       body: { saved: !options.preview, preview: !!options.preview },
@@ -192,7 +205,12 @@ export async function playDodle(
       body: { error: 'Skriv et norsk ord på fem bokstaver.' },
     };
   try {
-    if (!(await (options.validateWord ?? isValidWord)(word))) {
+    // The answer is always accepted, so a word list entry the dictionary
+    // lacks can never make the game unwinnable.
+    if (
+      word !== game.answer &&
+      !(await (options.validateWord ?? isValidWord)(word))
+    ) {
       return {
         code: 400,
         body: {

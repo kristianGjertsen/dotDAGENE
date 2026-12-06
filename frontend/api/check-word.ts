@@ -2,13 +2,18 @@ import { get } from '@vercel/blob';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'dotenv';
+import { isDayOpen } from '../server/advent.js';
 
 export const DOTILLION_QUESTIONS_PATH =
   'dotillion/words/dotillion-questions.json';
 const categories = ['one_in_a_dotillion', 'rare', 'common'] as const;
 type Category = (typeof categories)[number];
 // Ticket weights are fixed here, independent of legacy points in the Blob file.
-const tickets: Record<Category, number> = { common: 1, rare: 3, one_in_a_dotillion: 6 };
+const tickets: Record<Category, number> = {
+  common: 1,
+  rare: 3,
+  one_in_a_dotillion: 6,
+};
 interface Question {
   id: number;
   question: string;
@@ -103,13 +108,19 @@ export async function loadDotillionQuestions(
   return data as Question[];
 }
 
-export function createCheckWordHandler(loadQuestions = loadDotillionQuestions) {
+export function createCheckWordHandler(
+  loadQuestions = loadDotillionQuestions,
+  isOpen: () => boolean = () => true,
+) {
   return async (req: { method?: string; body?: unknown }, res: ApiResponse) => {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'POST');
       return res.status(405).json({ error: 'Bruk POST.' });
     }
+    // Dotillion answers stay private once its calendar door has closed.
+    if (!isOpen())
+      return res.status(403).json({ error: 'Denne luken er avsluttet.' });
     let body = req.body;
     if (typeof body === 'string') {
       try {
@@ -163,4 +174,6 @@ export function createCheckWordHandler(loadQuestions = loadDotillionQuestions) {
   };
 }
 
-export default createCheckWordHandler();
+export default createCheckWordHandler(loadDotillionQuestions, () =>
+  isDayOpen('2026-11-29'),
+);

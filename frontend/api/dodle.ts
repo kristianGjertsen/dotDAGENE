@@ -1,7 +1,14 @@
 import { BlobNotFoundError, head, put } from '@vercel/blob';
 import { createHmac } from 'node:crypto';
-import { publicEntries } from '../server/advent.js';
-import { encrypt, playDodle, type Completion } from '../server/dodle.js';
+import { isDayOpen } from '../server/advent.js';
+import {
+  DuplicateParticipationError,
+  encrypt,
+  playDodle,
+  type Completion,
+} from '../server/dodle.js';
+
+export { DuplicateParticipationError };
 
 export interface DotillionCompletion {
   id: string;
@@ -13,13 +20,18 @@ export interface DotillionCompletion {
   completedAt: string;
 }
 
-export class DuplicateParticipationError extends Error {}
-
 export function dotillionSubmissionPath(mobile: string, secret: string) {
   const key = createHmac('sha256', secret)
     .update(`dotillion-2026-11-29:${mobile}`)
     .digest('hex');
   return `dotillion/submissions/${key}.json`;
+}
+
+export function dodleSubmissionPath(mobile: string, secret: string) {
+  const key = createHmac('sha256', secret)
+    .update(`dodle-2026-12-06:${mobile}`)
+    .digest('hex');
+  return `dodle/submissions/${key}.json`;
 }
 
 export async function hasDotillionParticipation(
@@ -56,35 +68,35 @@ export async function saveCompletion(
   const access = config.access === 'public' ? 'public' : 'private';
   if (!config.token || !secret)
     throw new Error('Missing Dodle storage configuration');
-  // Dotillion accepts only the first result for each normalized mobile number.
+  // Both games keep only the first result for each normalized mobile number.
   const data =
     access === 'public'
       ? { encrypted: encrypt(result, secret), version: 1 }
       : result;
   const game =
     result.challenge === 'dotillion-2026-11-29' ? 'dotillion' : 'dodle';
+  // Dodle may be replayed endlessly, but only the first win is stored:
+  // later wins from the same mobile number are refused, never overwritten.
   const path =
     game === 'dotillion'
       ? dotillionSubmissionPath(result.mobile, secret)
-      : `${game}/submissions/${result.id}.json`;
+      : dodleSubmissionPath(result.mobile, secret);
   try {
     await storage.put(path, JSON.stringify(data), {
       access,
       token: config.token,
       addRandomSuffix: false,
-      allowOverwrite: game !== 'dotillion',
+      allowOverwrite: false,
       contentType: 'application/json',
     });
   } catch (error) {
-    if (game === 'dotillion') {
-      const existing = await storage
-        .head(path, { token: config.token })
-        .catch(() => null);
-      if (existing)
-        throw new DuplicateParticipationError(
-          'Dette mobilnummeret har allerede deltatt. Det første resultatet er beholdt.',
-        );
-    }
+    const existing = await storage
+      .head(path, { token: config.token })
+      .catch(() => null);
+    if (existing)
+      throw new DuplicateParticipationError(
+        'Dette mobilnummeret har allerede deltatt. Det første resultatet er beholdt.',
+      );
     throw error;
   }
   console.info(`[${game}] Resultat lagret i Blob:`, path);
@@ -104,10 +116,7 @@ export default async function handler(
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Bruk POST.' });
   }
-  if (
-    publicEntries().find((entry) => entry.date === '2026-12-09')?.status !==
-    'published'
-  )
+  if (!isDayOpen('2026-12-06'))
     return res.status(403).json({ error: 'Denne luken er ikke åpen.' });
   const secret = process.env.DODLE_SECRET || process.env.BLOB_READ_WRITE_TOKEN;
   if (!secret || !process.env.BLOB_READ_WRITE_TOKEN)

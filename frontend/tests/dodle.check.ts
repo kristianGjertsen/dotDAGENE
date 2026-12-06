@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreGuess } from '../src/pages/AdventPage/days/2026-12-09/logic';
+import { scoreGuess } from '../src/pages/AdventPage/days/2026-12-06/logic';
 const WORDS = ['nisse', 'pakke']; // Test dictionary only; production answers come from Blob.
 import { playDodle, encrypt, decrypt, type Completion } from '../server/dodle';
 const secret = 'local-test-secret';
@@ -237,4 +237,81 @@ test('mobile number is required and normalized; older wins can add it on submiss
     200,
   );
   assert.equal(saved[0].mobile, '+4791234567');
+});
+
+test('only the first Dodle win per mobile is stored; replays send nothing', async () => {
+  const { saveCompletion } = await import('../api/dodle');
+  const blobs = new Map<string, string>();
+  const storage = {
+    put: async (
+      path: string,
+      data: string,
+      options: { allowOverwrite?: boolean },
+    ) => {
+      assert.equal(options.allowOverwrite, false);
+      if (blobs.has(path)) throw new Error('exists');
+      blobs.set(path, data);
+      return {};
+    },
+    head: async (path: string) => {
+      if (!blobs.has(path)) throw new Error('missing');
+      return {};
+    },
+  } as unknown as NonNullable<Parameters<typeof saveCompletion>[2]>;
+  const config = { token: 'test-token', secret, access: 'private' };
+  const options = {
+    secret,
+    loadWords: async () => ['nisse'],
+    validateWord: async () => true,
+    save: (result: Completion) => saveCompletion(result, config, storage),
+  };
+  async function play(name: string, mobile: string, win: boolean) {
+    let body = (await playDodle({ action: 'start', name, mobile }, options))
+      .body as { token: string };
+    for (const word of win ? ['nisse'] : Array(6).fill('pakke'))
+      body = (
+        await playDodle({ action: 'guess', token: body.token, word }, options)
+      ).body as { token: string };
+    return playDodle({ action: 'complete', token: body.token }, options);
+  }
+
+  assert.equal((await play('Taper', '91234567', false)).code, 400);
+  assert.equal(blobs.size, 0);
+  assert.deepEqual((await play('Første', '91234567', true)).body, {
+    saved: true,
+    preview: false,
+  });
+  assert.deepEqual((await play('Andre', '+47 912 34 567', true)).body, {
+    saved: false,
+    preview: false,
+    alreadySubmitted: true,
+  });
+  assert.equal(blobs.size, 1);
+  assert.equal(JSON.parse([...blobs.values()][0]).name, 'Første');
+  await play('Annen', '98765432', true);
+  assert.equal(blobs.size, 2);
+  for (const path of blobs.keys()) assert.ok(!path.includes('9123'));
+});
+
+test('the answer is accepted even when the dictionary lacks it', async () => {
+  const options = {
+    secret,
+    loadWords: async () => ['dotty'],
+    validateWord: async () => false,
+    save: async () => {},
+  };
+  const start = await playDodle(
+    { action: 'start', name: 'Test', mobile: '91234567' },
+    options,
+  );
+  const token = (start.body as { token: string }).token;
+  assert.equal(
+    (await playDodle({ action: 'guess', token, word: 'nisse' }, options)).code,
+    400,
+  );
+  const win = await playDodle(
+    { action: 'guess', token, word: 'dotty' },
+    options,
+  );
+  assert.equal((win.body as { status: string }).status, 'won');
 });
