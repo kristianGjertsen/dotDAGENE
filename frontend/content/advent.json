@@ -17,7 +17,7 @@
   },
   {
     "date": "2026-12-06",
-    "status": "published",
+    "status": "finished",
     "title": "Dodle",
     "description": "Du kan prøve flere ganger",
     "link": "",
@@ -25,11 +25,11 @@
   },
   {
     "date": "2026-12-09",
-    "status": "coming",
-    "title": "",
-    "description": "",
-    "link": "",
-    "linkLabel": "Delta her"
+    "status": "published",
+    "title": "Dagspass hos Grip Klatring",
+    "description": "Følg instruksjonene i innlegget på Instagram for å være med i trekningen.",
+    "link": "https://www.instagram.com/dotdagene/",
+    "linkLabel": "Gå til Instagram ↗"
   },
   {
     "date": "2026-12-13",
