@@ -9,7 +9,11 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { playDodle } from './server/dodle';
 import { playJulefilm } from './server/julefilm';
-import { hasDotillionParticipation, saveCompletion } from './api/dodle';
+import {
+  hasDotillionParticipation,
+  julefilmSubmissionPath,
+  saveCompletion,
+} from './api/dodle';
 import { createDotillionHandler } from './api/dotillion';
 import { loadDodleWords } from './server/dodleWords';
 import {
@@ -85,11 +89,12 @@ const adventJson = fileURLToPath(
   new URL('./content/advent.json', import.meta.url),
 );
 
+// Luker som er åpne i `npm run dev` før de er publisert. Påvirker ikke bygget.
+// Eksempel: ['2026-12-20']
+const devOpenDays: string[] = [];
+
 // Bakes only the public calendar entries into the bundle, so drafts never
 // reach the browser and the page needs no API call.
-// Luker som er åpne i `npm run dev` før de er publisert. Påvirker ikke bygget.
-const devOpenDays = ['2026-12-13'];
-
 function adventEntriesPlugin() {
   const id = 'virtual:advent-entries';
   let isDevServer = false;
@@ -249,8 +254,12 @@ function localContactApiPlugin() {
           );
         }
       });
-      // Lokal test av julefilm-spillet: ekte spillmotor, men ingenting lagres.
-      const julefilmPreviewSecret = randomBytes(32).toString('hex');
+      // Julefilm lagrer lokalt i samme Blob-lager som Dodle og dotillion.
+      // Uten BLOB_READ_WRITE_TOKEN kjøres spillet som lokal test uten lagring.
+      const julefilmSaves = !!blobConfig.token;
+      console.info(
+        `[julefilm] Blob-lagring: ${julefilmSaves ? 'tilkoblet' : 'mangler BLOB_READ_WRITE_TOKEN i frontend/.env.local, resultater lagres ikke'}`,
+      );
       server.middlewares.use('/api/julefilm', async (req, res) => {
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
         res.setHeader('Cache-Control', 'no-store');
@@ -270,17 +279,26 @@ function localContactApiPlugin() {
             }
           }
           const result = await playJulefilm(JSON.parse(raw), {
-            secret: julefilmPreviewSecret,
-            preview: true,
-            save: async () => {},
+            secret: dodlePreviewSecret,
+            preview: !julefilmSaves,
+            save: (result) => saveCompletion(result, blobConfig),
+            hasParticipated: (mobile) =>
+              hasDotillionParticipation(
+                mobile,
+                blobConfig,
+                undefined,
+                julefilmSubmissionPath,
+              ),
           });
           res.statusCode = result.code;
           res.end(JSON.stringify(result.body));
-        } catch {
-          res.statusCode = 400;
-          res.end(
-            JSON.stringify({ error: 'Kunne ikke behandle forespørselen.' }),
+        } catch (error) {
+          console.error(
+            '[julefilm] Forespørsel feilet:',
+            error instanceof Error ? error.name : 'Unknown error',
           );
+          res.statusCode = 503;
+          res.end(JSON.stringify({ error: 'Noe gikk galt. Prøv igjen.' }));
         }
       });
       const contactHandler = createContactHandler(createLocalEmailClient());

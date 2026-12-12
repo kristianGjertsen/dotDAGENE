@@ -1,6 +1,6 @@
 {
   "_les_meg": "Se src/pages/AdventPage/days/2026-12-13/README.md. runderDel1: fire mapper per runde. Fyll inn tittel på hver film. Hver mappe under content/julefilm/filmer/ trenger palett (del 1) og/eller ti stillbilder som heter minuttet, f.eks. 12.jpg (del 2).",
-  "sekunderPerSporsmal": 30,
+  "sekunderPerSporsmal": 10,
   "runderDel1": [
     ["home-alone", "home-alone-2", "elf", "how-the-grinch-stole-christmas"],
     [

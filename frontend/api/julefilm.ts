@@ -25,8 +25,16 @@ export default async function handler(
     return res
       .status(503)
       .json({ error: 'Konkurransen er ikke klar ennå. Prøv igjen senere.' });
+  let body = req.body;
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch {
+      return res.status(400).json({ error: 'Ugyldig JSON.' });
+    }
+  }
   try {
-    const result = await playJulefilm(req.body, {
+    const result = await playJulefilm(body, {
       secret,
       save: saveCompletion,
       hasParticipated: hasJulefilmParticipation,

@@ -70,15 +70,13 @@ interface Game {
   expires: number;
 }
 
-// Det som lagres for hver spiller, også de som ikke kvalifiserer seg.
+// Det som lagres for spillere med nok riktige til trekningen. Samme felter som
+// dotillion: bare navn, nummer og antall riktige, ikke svarene.
 export interface JulefilmCompletion {
   id: string;
   name: string;
   mobile: string;
-  score: number;
-  total: number;
-  qualified: boolean; // nok riktige til å være med i trekningen
-  rounds: RoundResult[];
+  score: number; // antall riktige av 6. Med i trekningen fra riktigeForTrekning (4).
   challenge: typeof CHALLENGE_ID;
   completed: true;
   completedAt: string;
@@ -366,7 +364,9 @@ function view(
   };
 }
 
-// Lagrer resultatet. Bare det første per mobilnummer blir beholdt.
+// Lagrer resultatet, men bare med nok riktige til trekningen (4 av 6). Som i
+// Dodle kan spilleren prøve igjen til det lykkes, og bare den første
+// godkjente runden per mobilnummer blir beholdt.
 // Gir null hvis lagringen feilet, så spilleren kan prøve igjen.
 async function submitResult(
   game: Game,
@@ -374,17 +374,16 @@ async function submitResult(
   options: PlayOptions,
   completedAt: number,
 ): Promise<Submission | null> {
-  if (options.preview) return { saved: false, preview: true };
   const score = game.results.filter((r) => r.correct).length;
+  if (score < cfg.riktigeForTrekning)
+    return { saved: false, preview: !!options.preview };
+  if (options.preview) return { saved: false, preview: true };
   try {
     await options.save({
       id: game.id,
       name: game.name,
       mobile: game.mobile,
       score,
-      total: game.rounds.length,
-      qualified: score >= cfg.riktigeForTrekning,
-      rounds: game.results,
       challenge: CHALLENGE_ID,
       completed: true,
       completedAt: new Date(completedAt).toISOString(),

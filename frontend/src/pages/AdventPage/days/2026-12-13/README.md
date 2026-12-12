@@ -5,7 +5,7 @@ Spilleren skriver inn navn og mobilnummer, leser reglene og spiller to deler:
 - **Del 1, farger:** Tre faste runder med fire filmer hver. I hver runde trekkes én av de fire tilfeldig, og spilleren ser fargepaletten og gjetter hvilken av de fire det er.
 - **Del 2, tidspunkt:** Tre tilfeldige filmer. Spilleren velger ett av ti tidspunkter, ser bildet fra det minuttet og gjetter filmen.
 
-Det er **30 sekunder** per bilde. I del 2 går klokka først fra bildet vises. Med **4 av 6** riktige er spilleren med i trekningen. Serveren sjekker selv at svaret kom i tide.
+Det er **10 sekunder** per bilde. I del 2 går klokka først fra bildet vises. Med **4 av 6** riktige er spilleren med i trekningen. Serveren sjekker selv at svaret kom i tide.
 
 ## Del 1: rundene
 
@@ -32,7 +32,7 @@ Bilder kan være maks 3 MB, men under 500 kB laster raskere.
 
 | Felt                  | Betydning                                    |
 | --------------------- | -------------------------------------------- |
-| `sekunderPerSporsmal` | Tid per bilde (30)                           |
+| `sekunderPerSporsmal` | Tid per bilde (10)                           |
 | `runderDel1`          | Rundene i del 1, fire mapper i hver          |
 | `filmerDel2`          | Runder i del 2 (3)                           |
 | `tidspunkterPerFilm`  | Tidspunkter å velge mellom i del 2 (10)      |
@@ -51,7 +51,7 @@ Endres antallet runder eller riktige, må også reglene i `Challenge.tsx` og tek
 
 ## Lagring (Vercel Blob)
 
-Samme lager, nøkkel og lagringsfunksjon (`saveCompletion` i `api/dodle.ts`) som dotillion og Dodle. Som i dotillion lagres **alle** fullførte spill, og bare **det første resultatet** per mobilnummer beholdes. Filene ligger i `julefilm/submissions/`:
+Samme lager, nøkkel og lagringsfunksjon (`saveCompletion` i `api/dodle.ts`) som dotillion og Dodle. Som i Dodle lagres bare spill med **4 av 6 eller mer**, og bare **det første godkjente resultatet** per mobilnummer beholdes. Med færre riktige lagres ingenting, og spilleren kan prøve igjen. Filene ligger i `julefilm/submissions/`:
 
 ```json
 {
@@ -59,33 +59,21 @@ Samme lager, nøkkel og lagringsfunksjon (`saveCompletion` i `api/dodle.ts`) som
   "name": "Kari Nordmann",
   "mobile": "+4791234567",
   "score": 4,
-  "total": 6,
-  "qualified": true,
-  "rounds": [
-    { "part": 1, "film": "Home Alone", "answer": "Elf", "correct": false },
-    {
-      "part": 2,
-      "film": "Klaus",
-      "minute": 40,
-      "answer": "Klaus",
-      "correct": true
-    }
-  ],
   "challenge": "julefilm-2026-12-13",
   "completed": true,
   "completedAt": "2026-12-13T10:00:00.000Z"
 }
 ```
 
-`minute` er tidspunktet spilleren valgte i del 2. `answer` er `null` når tiden gikk ut. Trekk vinneren blant filene med `"qualified": true`. Nedlastede filer kan leses med `node scripts/read-dodle-result.mjs fil.json`.
+Som i dotillion lagres bare navn, nummer og `score` (antall riktige av 6), ikke svarene. Alle filene er med i trekningen. Nedlastede filer kan leses med `node scripts/read-dodle-result.mjs fil.json`.
 
 Feiler lagringen, får spilleren knappen «Lagre på nytt».
 
-`npm run dev` bruker den ekte spillmotoren, men lagrer ingenting. Luken er alltid åpen i `npm run dev` (se `devOpenDays` i `vite.config.ts`), også før den er publisert.
+`npm run dev` lagrer i samme Blob-lager som Dodle og dotillion når `BLOB_READ_WRITE_TOKEN` står i `frontend/.env.local`. Uten token kjøres spillet som lokal test, og ingenting lagres. Vil du teste en luke lokalt før den er publisert, legg datoen i `devOpenDays` i `vite.config.ts`.
 
 ## Publisering
 
-Sett `status: "published"` for `2026-12-13` i `content/advent.json` og deploy. API-et avviser spill når luken ikke er publisert.
+Luken er publisert (`status: "published"` for `2026-12-13` i `content/advent.json`). API-et avviser spill når luken ikke er publisert. Når konkurransen er over, sett den til `"finished"`.
 
 ## Begrensninger
 

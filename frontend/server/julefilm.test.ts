@@ -129,7 +129,7 @@ test('2 av 3 riktige gir plass i trekningen og lagres', async () => {
   assert.equal(saved[0].mobile, '+4791234567');
 });
 
-test('1 av 3 riktige lagres også, men er ikke med i trekningen', async () => {
+test('1 av 3 riktige lagres ikke, og spilleren kan prøve igjen', async () => {
   const { result, saved } = await play([
     { correct: true },
     { correct: false },
@@ -137,13 +137,8 @@ test('1 av 3 riktige lagres også, men er ikke med i trekningen', async () => {
   ]);
   assert.equal(result.score, 1);
   assert.equal(result.qualified, false);
-  assert.equal(saved.length, 1);
-  assert.equal(saved[0].score, 1);
-  assert.equal(saved[0].qualified, false);
-  assert.deepEqual(
-    saved[0].rounds.map((r) => r.correct),
-    [true, false, false],
-  );
+  assert.equal(saved.length, 0);
+  assert.deepEqual(result.submission, { saved: false, preview: false });
 });
 
 test('svar etter 30 sekunder teller som feil', async () => {
@@ -308,9 +303,12 @@ async function playSingle(
   return { body: end.body as Body, options };
 }
 
-test('lagres som de andre spillene, og bare det første resultatet beholdes', async () => {
+test('lagres som de andre spillene, og bare det første godkjente resultatet beholdes', async () => {
   const blob = fakeBlob();
-  const first = await playSingle(blob.save, false);
+  const failed = await playSingle(blob.save, false);
+  assert.deepEqual(failed.body.submission, { saved: false, preview: false });
+  assert.equal(blob.files.size, 0);
+  const first = await playSingle(blob.save, true);
   assert.deepEqual(first.body.submission, { saved: true, preview: false });
   const second = await playSingle(blob.save, true);
   assert.deepEqual(second.body.submission, {
@@ -323,12 +321,19 @@ test('lagres som de andre spillene, og bare det første resultatet beholdes', as
   assert.match(path, /^julefilm\/submissions\/[0-9a-f]{64}\.json$/);
   assert.deepEqual([...blob.files.keys()], [path]);
   const stored = JSON.parse(blob.files.get(path)!);
-  assert.equal(stored.score, 0);
+  assert.equal(stored.score, 1);
   assert.equal(stored.mobile, '+4791234567');
   assert.equal(stored.challenge, 'julefilm-2026-12-13');
   assert.equal(stored.completed, true);
-  assert.deepEqual(stored.rounds, [
-    { part: 1, film: 'Film A', answer: null, correct: false },
+  // Som dotillion: bare navn, nummer og poeng, ikke svarene.
+  assert.deepEqual(Object.keys(stored).sort(), [
+    'challenge',
+    'completed',
+    'completedAt',
+    'id',
+    'mobile',
+    'name',
+    'score',
   ]);
 });
 
@@ -437,20 +442,25 @@ test('to deler med tre filmer hver, og 4 av 6 gir plass i trekningen', async () 
   const { result, saved } = await playFull(fullCatalog, [0, 1, 3, 5]);
   assert.equal(result.score, 4);
   assert.equal(result.qualified, true);
+  assert.equal(saved[0].score, 4);
   assert.deepEqual(
-    saved[0].rounds.map((r) => [r.part, r.minute, r.correct]),
+    (result.rounds as { part: number; correct: boolean }[]).map((r) => [
+      r.part,
+      r.correct,
+    ]),
     [
-      [1, undefined, true],
-      [1, undefined, true],
-      [1, undefined, false],
-      [2, 40, true],
-      [2, 40, false],
-      [2, 40, true],
+      [1, true],
+      [1, true],
+      [1, false],
+      [2, true],
+      [2, false],
+      [2, true],
     ],
   );
   const low = await playFull(fullCatalog, [0, 1, 3]);
+  assert.equal(low.result.score, 3);
   assert.equal(low.result.qualified, false);
-  assert.equal(low.saved[0].score, 3);
+  assert.equal(low.saved.length, 0);
 });
 
 test('del 2 bruker nye filmer, og aldri samme film to ganger', async () => {

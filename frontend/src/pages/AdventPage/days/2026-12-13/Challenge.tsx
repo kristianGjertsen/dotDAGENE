@@ -58,10 +58,14 @@ async function request<T>(body: unknown): Promise<T> {
 const phoneLooksValid = (value: string) =>
   /^[49]\d{7}$/.test(value.replace(/[\s.-]/g, '').replace(/^(\+47|0047)/, ''));
 
-// Nedtelling som sender inn et tomt svar når tiden er ute.
+// Nedtelling som sender inn et tomt svar når tiden er ute. Den regnes fra da
+// forespørselen ble sendt, ikke fra da bildet kom fram: serveren starter klokka
+// mens den svarer, så slik går fristen her aldri ut etter serverens, heller ikke
+// på treg mobildata.
 const useCountdown = (
   key: string | null,
   seconds: number,
+  startedAt: number,
   onTimeout: () => void,
 ) => {
   const [left, setLeft] = useState(seconds);
@@ -73,9 +77,9 @@ const useCountdown = (
 
   useEffect(() => {
     if (!key) return;
-    const deadline = performance.now() + seconds * 1000;
+    const deadline = startedAt + seconds * 1000;
     let fired = false;
-    setLeft(seconds);
+    setLeft(Math.max(0, (deadline - performance.now()) / 1000));
     const id = window.setInterval(() => {
       const remaining = Math.max(0, (deadline - performance.now()) / 1000);
       setLeft(remaining);
@@ -85,16 +89,17 @@ const useCountdown = (
       }
     }, 100);
     return () => window.clearInterval(id);
-  }, [key, seconds]);
+  }, [key, seconds, startedAt]);
 
   return left;
 };
 
-export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
+export const Challenge = ({ onComplete }: ChallengeProps) => {
   const [step, setStep] = useState<'form' | 'info' | 'game'>('form');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [view, setView] = useState<View | null>(null);
+  const [sentAt, setSentAt] = useState(0); // da forespørselen bak `view` ble sendt
   const [participated, setParticipated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -119,15 +124,16 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
     }
   }
 
+  async function load(body: unknown) {
+    const requestedAt = performance.now();
+    const next = await request<View>(body);
+    setSentAt(requestedAt);
+    setView(next);
+  }
+
   function startGame() {
     void run(async () => {
-      setView(
-        await request<View>({
-          action: 'start',
-          name: name.trim(),
-          mobile: phone.trim(),
-        }),
-      );
+      await load({ action: 'start', name: name.trim(), mobile: phone.trim() });
       setStep('game');
     });
   }
@@ -135,20 +141,16 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
   function answer(value: string | null) {
     if (!playing) return;
     const token = playing.token;
-    void run(async () => {
-      setView(await request<View>({ action: 'answer', token, answer: value }));
-    });
+    void run(() => load({ action: 'answer', token, answer: value }));
   }
 
   function choose(minute: number) {
     if (!playing) return;
     const token = playing.token;
-    void run(async () => {
-      setView(await request<View>({ action: 'choose', token, minute }));
-    });
+    void run(() => load({ action: 'choose', token, minute }));
   }
 
-  const left = useCountdown(timerKey, guessing?.seconds ?? 30, () =>
+  const left = useCountdown(timerKey, guessing?.seconds ?? 10, sentAt, () =>
     answer(null),
   );
 
@@ -178,8 +180,14 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
   }
 
   const restart = () => {
+    // Bare en godkjent runde (4 av 6) er lagret og gjør nummeret «brukt».
+    if (
+      view?.status === 'finished' &&
+      view.qualified &&
+      (view.submission?.saved || view.submission?.alreadySubmitted)
+    )
+      setParticipated(true);
     setView(null);
-    setParticipated(true);
     setStep('info');
   };
 
@@ -190,8 +198,9 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
       {step === 'form' && (
         <form onSubmit={submitForm} noValidate>
           <p id="package-description">
-            Kjenner du igjen julefilmen bare på fargene? Skriv inn navn og
-            mobilnummer for å starte. Kun det første resultatet teller.
+            Kjenner du igjen julefilmen på fargene og på et enkelt bilde? Skriv
+            inn navn og mobilnummer for å starte. Du kan prøve så mange ganger
+            du vil.
           </p>
           <label htmlFor="julefilm-name">Navn</label>
           <input
@@ -235,7 +244,7 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
               tidspunkter i filmen, se bildet derfra og gjett filmen.
             </li>
             <li>
-              Du har <strong>30 sekunder</strong> på hvert bilde.
+              Du har <strong>10 sekunder</strong> på hvert bilde.
             </li>
             <li>
               Får du <strong>4 av 6</strong> riktige, er du med i trekningen.
@@ -243,8 +252,8 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
           </ol>
           {participated && (
             <p className="julefilm__notice">
-              Dette mobilnummeret har allerede deltatt. Du kan gjerne spille
-              igjen, men det er det første resultatet som teller.
+              Dette mobilnummeret er allerede med i trekningen. Du kan gjerne
+              spille igjen.
             </p>
           )}
           <button
@@ -271,8 +280,8 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
             </span>
             {guessing && (
               <span
-                className={`julefilm__seconds ${left <= 10 ? 'julefilm__seconds--low' : ''}`}
-                aria-live={left <= 10 ? 'polite' : 'off'}
+                className={`julefilm__seconds ${left <= 3 ? 'julefilm__seconds--low' : ''}`}
+                aria-live={left <= 3 ? 'polite' : 'off'}
               >
                 {Math.ceil(left)} s
               </span>
@@ -364,14 +373,14 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
           </ul>
           {view.submission?.alreadySubmitted ? (
             <p>
-              Dette mobilnummeret har allerede deltatt. Det første resultatet er
-              beholdt.
+              Dette mobilnummeret er allerede med i trekningen. Det første
+              godkjente resultatet er beholdt.
             </p>
           ) : (
             <>
               <h3>
                 {!view.qualified
-                  ? 'Ikke helt denne gangen'
+                  ? 'Du fikk ikke nok riktige svar for å være med i trekningen.'
                   : view.submission
                     ? `Du er med i trekningen, ${view.name}!`
                     : `Du klarte det, ${view.name}!`}
@@ -385,11 +394,11 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
               <p>
                 {!view.submission
                   ? 'Resultatet ble ikke lagret. Prøv å lagre det igjen.'
-                  : view.submission.preview
-                    ? 'Lokal test: resultatet lagres ikke.'
-                    : view.qualified
-                      ? 'Resultatet er lagret. Vi tar kontakt på mobil hvis du vinner.'
-                      : 'Resultatet er lagret.'}
+                  : !view.qualified
+                    ? 'Prøv igjen! Du kan spille så mange ganger du vil.'
+                    : view.submission.preview
+                      ? 'Lokal test: resultatet lagres ikke.'
+                      : 'Resultatet er lagret. Vi tar kontakt på mobil hvis du vinner.'}
               </p>
             </>
           )}
@@ -430,16 +439,6 @@ export const Challenge = ({ onComplete, onBack }: ChallengeProps) => {
       <p className="julefilm__feedback" role="status">
         {message}
       </p>
-      {view?.status !== 'playing' && (
-        <button
-          type="button"
-          className="calendar-card__link julefilm__back"
-          onClick={onBack}
-          disabled={busy}
-        >
-          Tilbake til pakken
-        </button>
-      )}
     </div>
   );
 };
