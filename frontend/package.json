@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "test:contact": "tsx --test api/contact.test.ts",
     "test:contact:live": "tsx --test api/contact.live.test.ts",
+    "test:julefilm": "tsx --test server/julefilm.test.ts",
+    "julefilm:sjekk": "tsx server/julefilm-check.ts",
     "format": "prettier --write .",
     "generate-sitemap": "node generate-sitemap.mjs",
     "generate-favicons": "node generate-favicons.js",

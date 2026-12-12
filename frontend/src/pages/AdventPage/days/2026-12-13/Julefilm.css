@@ -1,0 +1,156 @@
+.julefilm {
+  max-width: 38rem;
+  margin: auto;
+}
+.julefilm form {
+  margin-top: 1rem;
+}
+.julefilm label {
+  display: block;
+  font-weight: 600;
+  margin: 1rem 0 0.4rem;
+}
+.julefilm input {
+  width: 100%;
+  border: 2px solid black;
+  background: white;
+  color: black;
+  padding: 0.75rem;
+  font-size: 1rem;
+}
+.julefilm input:focus-visible,
+.julefilm button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.julefilm__hint {
+  font-size: 0.875rem;
+  margin: 0.75rem 0 1.25rem;
+}
+.julefilm__rules {
+  list-style: decimal;
+  padding-left: 1.25rem;
+  margin: 0.75rem 0 1.5rem;
+  line-height: 1.65;
+}
+.julefilm__part {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.julefilm__status {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 600;
+}
+.julefilm__seconds {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.julefilm__seconds--low {
+  color: #b3261e;
+}
+.julefilm__timer {
+  height: 0.6rem;
+  margin-top: 0.5rem;
+  border: 2px solid black;
+  background: white;
+}
+.julefilm__timer span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.1s linear;
+}
+.julefilm__palette {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  border: 2px solid black;
+  aspect-ratio: 16 / 9;
+  object-fit: contain; /* brede filmbilder skal ikke beskjæres */
+  background: black;
+}
+/* Strekk paletten i stedet for å beskjære den, så alle fargene vises. */
+.julefilm__palette--colors {
+  object-fit: fill;
+  aspect-ratio: 2 / 1;
+}
+.julefilm__question {
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.julefilm__options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.julefilm__options button {
+  border: 2px solid black;
+  background: white;
+  padding: 0.85rem 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #00000020;
+  transition:
+    transform 0.1s,
+    background 0.1s;
+}
+.julefilm__options button:hover:not(:disabled) {
+  background: var(--color-quaternary);
+  transform: translate(2px, 2px);
+}
+.julefilm__options button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.julefilm__result h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 1rem 0 0.5rem;
+}
+.julefilm__score {
+  font-size: 2rem;
+  font-weight: 700;
+}
+.julefilm__summary {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+.julefilm__feedback {
+  min-height: 1.6rem;
+  margin-top: 1rem;
+}
+.julefilm__back {
+  margin-top: 0.5rem;
+}
+.julefilm__options--time {
+  grid-template-columns: repeat(5, 1fr);
+}
+@media (max-width: 30rem) {
+  .julefilm__options {
+    grid-template-columns: 1fr;
+  }
+  .julefilm__options--time {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .julefilm__timer span,
+  .julefilm__options button {
+    transition: none;
+  }
+}
+.julefilm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.julefilm__notice {
+  border: 2px solid black;
+  background: white;
+  padding: 0.75rem;
+  margin-bottom: 1.25rem;
+}

@@ -1,0 +1,81 @@
+{
+  "_les_meg": "Se src/pages/AdventPage/days/2026-12-13/README.md. runderDel1: fire mapper per runde. Fyll inn tittel på hver film. Hver mappe under content/julefilm/filmer/ trenger palett (del 1) og/eller ti stillbilder som heter minuttet, f.eks. 12.jpg (del 2).",
+  "sekunderPerSporsmal": 30,
+  "runderDel1": [
+    ["home-alone", "home-alone-2", "elf", "how-the-grinch-stole-christmas"],
+    [
+      "the-polar-express",
+      "klaus",
+      "a-christmas-carol",
+      "the-nightmare-before-christmas"
+    ],
+    [
+      "love-actually",
+      "the-holiday",
+      "the-santa-clause",
+      "while-you-were-sleeping"
+    ]
+  ],
+  "filmerDel2": 3,
+  "tidspunkterPerFilm": 10,
+  "riktigeForTrekning": 4,
+  "svaralternativer": 4,
+  "filmer": [
+    {
+      "tittel": "Home Alone",
+      "mappe": "home-alone"
+    },
+    {
+      "tittel": "Home Alone 2: Lost in New York",
+      "mappe": "home-alone-2"
+    },
+    {
+      "tittel": "Elf",
+      "mappe": "elf"
+    },
+    {
+      "tittel": "How the Grinch Stole Christmas",
+      "mappe": "how-the-grinch-stole-christmas"
+    },
+    {
+      "tittel": "The Polar Express",
+      "mappe": "the-polar-express"
+    },
+    {
+      "tittel": "Klaus",
+      "mappe": "klaus"
+    },
+    {
+      "tittel": "A Christmas Carol",
+      "mappe": "a-christmas-carol"
+    },
+    {
+      "tittel": "The Nightmare Before Christmas",
+      "mappe": "the-nightmare-before-christmas"
+    },
+    {
+      "tittel": "Love Actually",
+      "mappe": "love-actually"
+    },
+    {
+      "tittel": "The Holiday",
+      "mappe": "the-holiday"
+    },
+    {
+      "tittel": "The Santa Clause",
+      "mappe": "the-santa-clause"
+    },
+    {
+      "tittel": "While You Were Sleeping",
+      "mappe": "while-you-were-sleeping"
+    }
+  ],
+  "ekstraFilmer": [
+    "Die Hard",
+    "Jingle All the Way",
+    "National Lampoon's Christmas Vacation",
+    "Arthur Christmas",
+    "Miracle on 34th Street",
+    "It's a Wonderful Life"
+  ]
+}

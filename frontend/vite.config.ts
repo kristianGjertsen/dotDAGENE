@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { playDodle } from './server/dodle';
+import { playJulefilm } from './server/julefilm';
 import { hasDotillionParticipation, saveCompletion } from './api/dodle';
 import { createDotillionHandler } from './api/dotillion';
 import { loadDodleWords } from './server/dodleWords';
@@ -86,18 +87,34 @@ const adventJson = fileURLToPath(
 
 // Bakes only the public calendar entries into the bundle, so drafts never
 // reach the browser and the page needs no API call.
+// Luker som er åpne i `npm run dev` før de er publisert. Påvirker ikke bygget.
+const devOpenDays = ['2026-12-13'];
+
 function adventEntriesPlugin() {
   const id = 'virtual:advent-entries';
+  let isDevServer = false;
   return {
     name: 'advent-entries',
+    configResolved(config: { command: string }) {
+      isDevServer = config.command === 'serve';
+    },
     resolveId(source: string) {
       return source === id ? '\0' + id : undefined;
     },
     load(this: { addWatchFile(file: string): void }, loadId: string) {
       if (loadId !== '\0' + id) return;
       this.addWatchFile(adventJson);
+      const source: { date: string; status: string }[] = JSON.parse(
+        readFileSync(adventJson, 'utf8'),
+      );
       const entries = publicEntries(
-        JSON.parse(readFileSync(adventJson, 'utf8')),
+        source.map((entry) =>
+          isDevServer &&
+          entry.status === 'coming' &&
+          devOpenDays.includes(entry.date)
+            ? { ...entry, status: 'published' }
+            : entry,
+        ),
       );
       return `export default ${JSON.stringify(entries)};`;
     },
@@ -229,6 +246,40 @@ function localContactApiPlugin() {
               error:
                 'Resultatet er ikke lagret. Sjekk Blob-token og tilgangstype. Prøv igjen.',
             }),
+          );
+        }
+      });
+      // Lokal test av julefilm-spillet: ekte spillmotor, men ingenting lagres.
+      const julefilmPreviewSecret = randomBytes(32).toString('hex');
+      server.middlewares.use('/api/julefilm', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ error: 'Bruk POST.' }));
+          return;
+        }
+        try {
+          let raw = '';
+          for await (const chunk of req) {
+            raw += chunk.toString();
+            if (raw.length > 12000) {
+              res.statusCode = 413;
+              res.end(JSON.stringify({ error: 'For stor forespørsel.' }));
+              return;
+            }
+          }
+          const result = await playJulefilm(JSON.parse(raw), {
+            secret: julefilmPreviewSecret,
+            preview: true,
+            save: async () => {},
+          });
+          res.statusCode = result.code;
+          res.end(JSON.stringify(result.body));
+        } catch {
+          res.statusCode = 400;
+          res.end(
+            JSON.stringify({ error: 'Kunne ikke behandle forespørselen.' }),
           );
         }
       });
