@@ -57,7 +57,7 @@ export const BannerBig = () => {
           {/* linje 4:*/}
           <MaskedStroke
             id="m-gul"
-            d="M765,170 L850,170 A30,30 0 0,1 880,200 A30,30 0 0,0 910,230 L1030,230"
+            d="M671,170 L756,170 A30,30 0 0,1 786,200 A30,30 0 0,0 816,230 L1030,230"
             stroke="#677B4C"
             width={stroke}
             dur={d4}
@@ -87,7 +87,7 @@ export const BannerBig = () => {
           </text>
 
           <text x="520" y="180" fontSize="32" fontWeight="bold" fill="#000">
-            <tspan fill="#000000">9 og 10. februar</tspan>
+            <tspan fill="#000000">9. februar</tspan>
           </text>
         </g>
       </svg>

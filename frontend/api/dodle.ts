@@ -7,6 +7,7 @@ import {
   playDodle,
   type Completion,
 } from '../server/dodle.js';
+import type { JulefilmCompletion } from '../server/julefilm.js';
 
 export { DuplicateParticipationError };
 
@@ -34,6 +35,13 @@ export function dodleSubmissionPath(mobile: string, secret: string) {
   return `dodle/submissions/${key}.json`;
 }
 
+export function julefilmSubmissionPath(mobile: string, secret: string) {
+  const key = createHmac('sha256', secret)
+    .update(`julefilm-2026-12-13:${mobile}`)
+    .digest('hex');
+  return `julefilm/submissions/${key}.json`;
+}
+
 export async function hasDotillionParticipation(
   mobile: string,
   config = {
@@ -41,11 +49,12 @@ export async function hasDotillionParticipation(
     secret: process.env.DODLE_SECRET || process.env.BLOB_READ_WRITE_TOKEN,
   },
   lookup = head,
+  submissionPath = dotillionSubmissionPath,
 ): Promise<boolean> {
   if (!config.token || !config.secret)
     throw new Error('Missing storage configuration');
   try {
-    await lookup(dotillionSubmissionPath(mobile, config.secret), {
+    await lookup(submissionPath(mobile, config.secret), {
       token: config.token,
     });
     return true;
@@ -55,8 +64,22 @@ export async function hasDotillionParticipation(
   }
 }
 
+export const hasJulefilmParticipation = (mobile: string) =>
+  hasDotillionParticipation(
+    mobile,
+    undefined,
+    undefined,
+    julefilmSubmissionPath,
+  );
+
+const submissionTargets = {
+  'dotillion-2026-11-29': { game: 'dotillion', path: dotillionSubmissionPath },
+  'dodle-2026-12-06': { game: 'dodle', path: dodleSubmissionPath },
+  'julefilm-2026-12-13': { game: 'julefilm', path: julefilmSubmissionPath },
+};
+
 export async function saveCompletion(
-  result: Completion | DotillionCompletion,
+  result: Completion | DotillionCompletion | JulefilmCompletion,
   config = {
     token: process.env.BLOB_READ_WRITE_TOKEN,
     secret: process.env.DODLE_SECRET || process.env.BLOB_READ_WRITE_TOKEN,
@@ -68,19 +91,15 @@ export async function saveCompletion(
   const access = config.access === 'public' ? 'public' : 'private';
   if (!config.token || !secret)
     throw new Error('Missing Dodle storage configuration');
-  // Both games keep only the first result for each normalized mobile number.
+  // All games keep only the first result for each normalized mobile number.
   const data =
     access === 'public'
       ? { encrypted: encrypt(result, secret), version: 1 }
       : result;
-  const game =
-    result.challenge === 'dotillion-2026-11-29' ? 'dotillion' : 'dodle';
+  const { game, path: submissionPath } = submissionTargets[result.challenge];
   // Dodle may be replayed endlessly, but only the first win is stored:
   // later wins from the same mobile number are refused, never overwritten.
-  const path =
-    game === 'dotillion'
-      ? dotillionSubmissionPath(result.mobile, secret)
-      : dodleSubmissionPath(result.mobile, secret);
+  const path = submissionPath(result.mobile, secret);
   try {
     await storage.put(path, JSON.stringify(data), {
       access,
