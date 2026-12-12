@@ -92,7 +92,7 @@ export const Countdown = () => {
         ))}
       </div>
       <div>
-        9 og 10. februar 2027 ·&nbsp;
+        9. februar 2027 ·&nbsp;
         <a
           href="https://link.mazemap.com/aev0cjsq"
           className="font-medium underline"

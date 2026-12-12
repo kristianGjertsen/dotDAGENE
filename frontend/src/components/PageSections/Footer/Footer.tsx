@@ -94,7 +94,7 @@ export const Footer = () => {
               size={35}
               className="text-tertiary h-8 w-8 shrink-0 mb-2"
             />
-            <p>9 og 10. februar 2027</p>
+            <p>9. februar 2027</p>
           </div>
         </section>
 

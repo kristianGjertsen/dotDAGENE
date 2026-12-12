@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ToggleSlider } from '../../../components/Elements/ToggleSlider';
-import { standDays, type StandDay, type StandId } from './StandData';
+import { stands, type StandId } from './StandData';
 
 type HoverState = {
   id: StandId;
@@ -19,7 +18,6 @@ function StandMap({
 }: StandMapProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<HoverState | null>(null);
-  const [activeDay, setActiveDay] = useState<StandDay>('february-9');
   const [error, setError] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{
     left: number;
@@ -67,7 +65,7 @@ function StandMap({
 
         hotspots.forEach((el) => {
           const id = el.id as StandId;
-          const data = standDays[activeDay].stands[id];
+          const data = stands[id];
 
           if (!data) return;
 
@@ -127,7 +125,7 @@ function StandMap({
     })();
 
     return () => cleanup?.();
-  }, [activeDay]);
+  }, []);
 
   return (
     <div className="relative mx-auto mt-20 mb-20 max-w-4xl">
@@ -136,20 +134,6 @@ function StandMap({
         <p className="text-m font-meduim p-4 text-center text-slate-600">
           {description}
         </p>
-        <div className="flex justify-center pb-10">
-          <ToggleSlider
-            ariaLabel="Velg dag for standkart"
-            value={activeDay}
-            onChange={(nextDay) => {
-              setActiveDay(nextDay);
-              setHovered(null);
-            }}
-            options={[
-              { value: 'february-9', label: '9. februar' },
-              { value: 'february-10', label: '10. februar' },
-            ]}
-          />
-        </div>
       </div>
 
       <div ref={ref} className="w-full [&_svg]:h-auto [&_svg]:w-full" />
