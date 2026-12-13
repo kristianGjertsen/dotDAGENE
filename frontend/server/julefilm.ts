@@ -8,6 +8,7 @@ import {
 } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DuplicateParticipationError } from './dodle.js';
 import config from '../content/julefilm/filmer.json' with { type: 'json' };
 
@@ -21,7 +22,27 @@ import config from '../content/julefilm/filmer.json' with { type: 'json' };
 export const CHALLENGE_ID = 'julefilm-2026-12-13';
 const GRACE_MS = 3000; // slingringsmonn for nettverk og lasting av bildet
 const TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
-const FILM_ROOT = () => join(process.cwd(), 'content', 'julefilm', 'filmer');
+// Filmmappene finnes relativt til denne filen, ikke bare til process.cwd(): på
+// Vercel er arbeidsmappen ikke frontend/, og da fant serveren ingen bilder.
+const filmRootCandidates = () => {
+  const candidates: string[] = [];
+  try {
+    candidates.push(
+      fileURLToPath(new URL('../content/julefilm/filmer', import.meta.url)),
+    );
+  } catch {
+    // import.meta.url finnes ikke i alle kjøremiljøer.
+  }
+  candidates.push(
+    join(process.cwd(), 'content', 'julefilm', 'filmer'),
+    join(process.cwd(), 'frontend', 'content', 'julefilm', 'filmer'),
+  );
+  return candidates;
+};
+const FILM_ROOT = () => {
+  const candidates = filmRootCandidates();
+  return candidates.find((dir) => existsSync(dir)) ?? candidates[0];
+};
 
 export interface JulefilmConfig {
   sekunderPerSporsmal: number;
@@ -438,11 +459,18 @@ export async function playJulefilm(body: unknown, options: PlayOptions) {
         code: 400,
         body: { error: 'Skriv inn et norsk mobilnummer med 8 siffer.' },
       };
-    if (!options.preview && !isReady(films, cfg))
+    if (!options.preview && !isReady(films, cfg)) {
+      // Vises i Vercel-loggen, så det er lett å se hva som mangler.
+      console.error(
+        '[julefilm] Ikke klar. Filmmappe:',
+        FILM_ROOT(),
+        loadCatalog(cfg).problems.slice(0, 5),
+      );
       return {
         code: 503,
         body: { error: 'Konkurransen er ikke klar ennå. Prøv igjen senere.' },
       };
+    }
 
     const game: Game = {
       id: randomUUID(),
