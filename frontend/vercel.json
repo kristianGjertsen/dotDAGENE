@@ -39,5 +39,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/julefilm.ts": {
+      "includeFiles": "content/julefilm/**"
+    }
+  }
 }

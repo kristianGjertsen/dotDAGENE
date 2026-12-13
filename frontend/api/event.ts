@@ -10,13 +10,11 @@ const EVENT_LOC = 'NTNU Realfagbygget, U1';
 const EVENT_DESC = 'Stands under dotDAGENE – velkommen!';
 
 /**
- * 9. og 10. mars 2027 kl. 10:00-15:00 Europe/Oslo (CET = UTC+1)
- * UTC blir 09:00-14:00Z (ingen DST i starten av mars).
+ * 9. februar 2027 kl. 10:00-15:00 Europe/Oslo (CET = UTC+1)
+ * UTC blir 09:00-14:00Z (ingen sommertid i februar).
  */
-const DTSTART_UTC_DAY_1 = '20270309T090000Z';
-const DTEND_UTC_DAY_1 = '20270309T140000Z';
-const DTSTART_UTC_DAY_2 = '20270310T090000Z';
-const DTEND_UTC_DAY_2 = '20270310T140000Z';
+const DTSTART_UTC = '20270209T090000Z';
+const DTEND_UTC = '20270209T140000Z';
 
 // --- Hjelpefunksjoner ---
 function escapeICS(s: string) {
@@ -86,19 +84,9 @@ function buildICS() {
     ...buildEvent({
       uid: `${crypto.randomUUID()}@${HOSTNAME}`,
       dtstampUtc,
-      dtstartUtc: DTSTART_UTC_DAY_1,
-      dtendUtc: DTEND_UTC_DAY_1,
-      summary: `${EVENT_TITLE} - 9. mars`,
-      location: EVENT_LOC,
-      description: EVENT_DESC,
-      url: `${BASE_HTTP}/`,
-    }),
-    ...buildEvent({
-      uid: `${crypto.randomUUID()}@${HOSTNAME}`,
-      dtstampUtc,
-      dtstartUtc: DTSTART_UTC_DAY_2,
-      dtendUtc: DTEND_UTC_DAY_2,
-      summary: `${EVENT_TITLE} - 10. mars`,
+      dtstartUtc: DTSTART_UTC,
+      dtendUtc: DTEND_UTC,
+      summary: EVENT_TITLE,
       location: EVENT_LOC,
       description: EVENT_DESC,
       url: `${BASE_HTTP}/`,

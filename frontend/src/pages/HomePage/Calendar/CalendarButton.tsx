@@ -16,10 +16,9 @@ interface CalendarButtonProps {
 const DEFAULT_EVENT_TITLE = 'dotDAGENE: Stands';
 const DEFAULT_EVENT_LOC = 'NTNU Realfagbygget, U1';
 const DEFAULT_EVENT_DESC = 'Stands dotDAGENE velkommen!';
-const DEFAULT_DTSTART_UTC = '20270309T090000Z';
-const DEFAULT_DTEND_UTC = '20270309T140000Z';
-const DEFAULT_SECOND_DAY_DTSTART_UTC = '20270310T090000Z';
-const DEFAULT_SECOND_DAY_DTEND_UTC = '20270310T140000Z';
+// 9. februar 2027 kl. 10:00-15:00 norsk tid (UTC+1)
+const DEFAULT_DTSTART_UTC = '20270209T090000Z';
+const DEFAULT_DTEND_UTC = '20270209T140000Z';
 const DEFAULT_ICS_URL = 'https://dotdagene.no/event.ics';
 
 function makeGoogleCalendarUrl({
@@ -57,18 +56,11 @@ export const CalendarButton = ({
   const [isOpen, setIsOpen] = useState(false);
 
   const googleCalendarUrl = makeGoogleCalendarUrl({
-    title: `${eventTitle} - 9. mars`,
+    title: eventTitle,
     details: eventDescription,
     location: eventLocation,
     dtstartUtc: eventStart,
     dtendUtc: eventEnd,
-  });
-  const secondDayGoogleCalendarUrl = makeGoogleCalendarUrl({
-    title: `${eventTitle} - 10. mars`,
-    details: eventDescription,
-    location: eventLocation,
-    dtstartUtc: DEFAULT_SECOND_DAY_DTSTART_UTC,
-    dtendUtc: DEFAULT_SECOND_DAY_DTEND_UTC,
   });
 
   return (
@@ -93,15 +85,7 @@ export const CalendarButton = ({
             rel="noopener noreferrer"
             className="block w-full px-6 py-3  border-1 text-left text-xl font-medium text-black transition-colors hover:bg-gray-200"
           >
-            Google Calendar 9. mars
-          </a>
-          <a
-            href={secondDayGoogleCalendarUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block w-full px-6 py-3  border-1 text-left text-xl font-medium text-black transition-colors hover:bg-gray-200"
-          >
-            Google Calendar 10. mars
+            Google Calendar
           </a>
           <a
             href={icsUrl}
