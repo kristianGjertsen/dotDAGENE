@@ -180,7 +180,7 @@ export const Challenge = ({ onComplete }: ChallengeProps) => {
   }
 
   const restart = () => {
-    // Bare en godkjent runde (4 av 6) er lagret og gjør nummeret «brukt».
+    // Bare en godkjent runde (3 av 6) er lagret og gjør nummeret «brukt».
     if (
       view?.status === 'finished' &&
       view.qualified &&
@@ -247,7 +247,7 @@ export const Challenge = ({ onComplete }: ChallengeProps) => {
               Du har <strong>10 sekunder</strong> på hvert bilde.
             </li>
             <li>
-              Får du <strong>4 av 6</strong> riktige, er du med i trekningen.
+              Får du <strong>3 av 6</strong> riktige, er du med i trekningen.
             </li>
           </ol>
           {participated && (
