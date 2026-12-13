@@ -398,7 +398,7 @@ export const Challenge = ({ onComplete }: ChallengeProps) => {
                     ? 'Prøv igjen! Du kan spille så mange ganger du vil.'
                     : view.submission.preview
                       ? 'Lokal test: resultatet lagres ikke.'
-                      : 'Resultatet er lagret. Vi tar kontakt på mobil hvis du vinner.'}
+                      : 'Resultatet er lagret.'}
               </p>
             </>
           )}
