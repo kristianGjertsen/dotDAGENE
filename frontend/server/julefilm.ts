@@ -76,7 +76,7 @@ export interface JulefilmCompletion {
   id: string;
   name: string;
   mobile: string;
-  score: number; // antall riktige av 6. Med i trekningen fra riktigeForTrekning (4).
+  score: number; // antall riktige av 6. Med i trekningen fra riktigeForTrekning (3).
   challenge: typeof CHALLENGE_ID;
   completed: true;
   completedAt: string;
@@ -371,7 +371,7 @@ function view(
   };
 }
 
-// Lagrer resultatet, men bare med nok riktige til trekningen (4 av 6). Som i
+// Lagrer resultatet, men bare med nok riktige til trekningen (3 av 6). Som i
 // Dodle kan spilleren prøve igjen til det lykkes, og bare den første
 // godkjente runden per mobilnummer blir beholdt.
 // Gir null hvis lagringen feilet, så spilleren kan prøve igjen.
