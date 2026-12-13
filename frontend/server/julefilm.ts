@@ -182,10 +182,17 @@ const MIME: Record<string, string> = {
   '.webp': 'image/webp',
 };
 
+// Bildene endres ikke mens serveren kjører, så de leses fra disk bare én gang.
+const imageCache = new Map<string, string>();
+
 export function readImageFile(path: string): string {
+  const cached = imageCache.get(path);
+  if (cached) return cached;
   const mime = MIME[extname(path).toLowerCase()];
   if (!mime) throw new Error(`Ukjent bildeformat: ${path}`);
-  return `data:${mime};base64,${readFileSync(path).toString('base64')}`;
+  const dataUrl = `data:${mime};base64,${readFileSync(path).toString('base64')}`;
+  imageCache.set(path, dataUrl);
+  return dataUrl;
 }
 
 // ---------- Filmkatalogen ----------
