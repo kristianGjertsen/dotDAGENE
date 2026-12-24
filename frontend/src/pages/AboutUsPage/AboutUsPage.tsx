@@ -1,6 +1,6 @@
 import { Footer } from '../../components/PageSections/Footer/Footer';
 import { Header } from '../../components/PageSections/Header/Header';
-import { LinkButton } from '../../components/Elements/LinkButton';
+import { Button } from '../../components/Elements/Button';
 import GroupImg from '../../assets/groupImg.jpg';
 import { AppLayout } from '../../components/Layout/AppLayout';
 import { InfoWithButton } from '../../components/Elements/InfoWithButton';
@@ -63,12 +63,12 @@ export const AboutUsPage = () => {
         <section className="mx-auto mt-24 mb-16 max-w-6xl px-4 text-center sm:px-8 lg:px-10">
 
           <InfoWithButton
-            titelChildren="Vil du samarbeide med oss?"
+            title="Vil du samarbeide med oss?"
             color="primary"
             backImg="green"
-            button={<LinkButton link="/kontakt" color="white">
+            button={<Button href="/kontakt" color="white">
               Kontakt Oss
-            </LinkButton>}
+            </Button>}
 
           >
             Vi er på jakt etter bedrifter og partnere som vil bidra

@@ -1,18 +1,10 @@
 [
   {
-    "path": "/advent",
-    "lastmod": "2026-11-30",
-    "priority": 0.8,
-    "changefreq": "daily",
-    "title": "Adventskalender | dotDAGENE",
-    "description": "Åpne adventskalenderen fra dotDAGENE og utforsk lukene med oppgaver og juleutfordringer."
-  },
-  {
     "path": "/",
     "lastmod": "2026-11-30",
     "priority": 1.0,
     "changefreq": "weekly",
-    "title": "dotDAGENE – Helt nye Karrieredager på NTNU",
+    "title": "dotDAGENE",
     "description": "Møt IT-bedrifter på dotDAGENE, karrieredagen for informatikkstudenter ved NTNU. 9. februar 2027 i Realfagbygget på Gløshaugen i Trondheim."
   },
   {
@@ -20,7 +12,7 @@
     "lastmod": "2026-11-30",
     "priority": 0.8,
     "changefreq": "weekly",
-    "title": "Kontakt og bedriftsdeltakelse | dotDAGENE",
+    "title": "Kontakt | dotDAGENE",
     "description": "Kontakt arrangørene av dotDAGENE og meld bedriftens interesse for stand og samarbeid på karrieredagene for informatikkstudenter ved NTNU."
   },
   {
@@ -28,7 +20,7 @@
     "lastmod": "2026-11-30",
     "priority": 0.7,
     "changefreq": "monthly",
-    "title": "dotDAGENE 2026 | Bedrifter og standkart",
+    "title": "dotDAGENE 2026",
     "description": "Se tilbake på dotDAGENE 2026. Utforsk bedriftene som deltok og standkartet fra karrieredagene for informatikkstudenter ved NTNU."
   },
   {
@@ -36,7 +28,7 @@
     "lastmod": "2026-11-30",
     "priority": 0.8,
     "changefreq": "weekly",
-    "title": "Spørsmål og svar om dotDAGENE | FAQ",
+    "title": "Spørsmål og svar | dotDAGENE ",
     "description": "Finn svar på praktiske spørsmål om dotDAGENE for studenter og bedrifter, fra deltakelse og stands til kontakt med arrangørene."
   },
   {
@@ -44,7 +36,7 @@
     "lastmod": "2026-11-30",
     "priority": 0.8,
     "changefreq": "weekly",
-    "title": "Om oss og arrangørene | dotDAGENE",
+    "title": "Om oss  | dotDAGENE",
     "description": "Bli kjent med informatikkstudentene bak dotDAGENE ved NTNU og hvordan vi skaper møteplasser mellom IT-studenter og relevante arbeidsgivere."
   }
 ]

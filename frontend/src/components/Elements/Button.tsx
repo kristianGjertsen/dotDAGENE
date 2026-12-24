@@ -1,44 +1,60 @@
-import type { ReactNode, MouseEvent } from 'react';
+import type { ComponentPropsWithoutRef } from 'react';
 import { colorMap, type color } from '../../lib/colors';
 
-interface ButtonProps {
-  children: ReactNode;
-  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+const sizeClasses = {
+  xs: 'px-3 py-1.5 text-base',
+  sm: 'px-4 py-2 text-lg',
+  md: 'px-5 py-2.5 text-xl',
+  lg: 'px-6 py-3 text-2xl',
+  xl: 'px-8 py-4 text-3xl',
+};
+
+type ButtonProps = {
   color: color;
-  type?: 'button' | 'submit' | 'reset';
-  disabled?: boolean;
-  className?: string;
-  ariaLabel?: string;
-}
+  size?: keyof typeof sizeClasses;
+} & (
+  | (ComponentPropsWithoutRef<'button'> & { href?: never })
+  | (ComponentPropsWithoutRef<'a'> & { href: string; disabled?: never })
+);
 
 export const Button = ({
   children,
-  onClick,
   color,
-  type = 'button',
-  disabled,
+  size = 'lg',
   className = '',
-  ariaLabel,
+  ...props
 }: ButtonProps) => {
-  const mergedWrapperClass = `group relative inline-block cursor-pointer select-none focus:outline-none ${className}`.trim();
-  const textColorClass = (color === 'tertiary' || color === 'quaternary' || color === 'white') ? 'text-black' : 'text-white';
-  return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      className={mergedWrapperClass}
-      draggable={false}
-    >
-      {/* Bottom "shadow" chip */}
+  const textColor = ['tertiary', 'quaternary', 'white'].includes(color)
+    ? 'text-black'
+    : 'text-white';
+  const outerClassName = `group relative inline-block cursor-pointer select-none whitespace-nowrap ${className}`;
+  const content = (
+    <>
       <span aria-hidden="true" className="absolute inset-0 bg-black" />
-      {/* Top actual button chip */}
       <span
-        className={`relative block border-3 border-black px-6 py-3 text-center text-2xl font-medium ${textColorClass} transition-transform duration-150 group-hover:translate-x-1 group-hover:translate-y-1${colorMap.get(color) ?? ''}`}
+        className={`relative block border-2 border-black ${sizeClasses[size]} text-center font-medium transition-transform duration-150 group-hover:translate-x-1 group-hover:translate-y-1 ${textColor} ${colorMap.get(color) ?? ''}`}
       >
         <span className="pointer-events-none">{children}</span>
       </span>
+    </>
+  );
+
+  if (props.href !== undefined) {
+    return (
+      <a {...props} draggable={false} className={outerClassName}>
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <button
+      {...props}
+      type={props.type ?? 'button'}
+      draggable={false}
+      className={outerClassName}
+    >
+      {content}
     </button>
   );
 };

@@ -5,10 +5,6 @@
       "destination": "/api/event"
     },
     {
-      "source": "/advent",
-      "destination": "/advent/index.html"
-    },
-    {
       "source": "/kontakt",
       "destination": "/kontakt/index.html"
     },
@@ -39,10 +35,5 @@
         }
       ]
     }
-  ],
-  "functions": {
-    "api/julefilm.ts": {
-      "includeFiles": "content/julefilm/**"
-    }
-  }
+  ]
 }

@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Readable } from 'node:stream';
-import { createContactHandler, type EmailClient } from './contact.ts';
+import {
+  createContactHandler,
+  createResendClient,
+  type EmailClient,
+} from './contact.ts';
 
 type MockResponse = {
   statusCode: number;
@@ -51,6 +55,45 @@ const validPayload = {
   epost: 'kari@testbedrift.no',
   melding: 'Vi vil gjerne vite mer om stands.',
 };
+
+for (const failOn of [1, 2, undefined]) {
+  test(`håndterer Resend-svar når ${failOn ? `utsending ${failOn} avvises` : 'begge utsendinger godtas'}`, async (t) => {
+    let requests = 0;
+    t.mock.method(globalThis, 'fetch', async () => {
+      requests++;
+      const failed = requests === failOn;
+      return new Response(
+        JSON.stringify(
+          failed
+            ? {
+                name: 'validation_error',
+                message: 'Sending rejected',
+                statusCode: 403,
+              }
+            : { id: `email-${requests}` },
+        ),
+        {
+          status: failed ? 403 : 200,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
+    });
+    t.mock.method(console, 'error', () => {});
+
+    const handler = createContactHandler(
+      createResendClient('re_test_placeholder'),
+    );
+    const res = createResponse();
+    await handler({ method: 'POST', body: validPayload }, res);
+
+    assert.equal(requests, failOn ?? 2);
+    assert.equal(res.statusCode, failOn ? 500 : 200);
+    assert.deepEqual(
+      res.body,
+      failOn ? { error: 'Internal error' } : { ok: true },
+    );
+  });
+}
 
 test('sender intern e-post og kvittering ved gyldig innsending', async () => {
   const { client, sent } = createMockClient();

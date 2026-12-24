@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { color } from '../../../lib/colors';
-import { LinkButton } from '../../../components/Elements/LinkButton';
+import { Button } from '../../../components/Elements/Button';
 
 interface CalendarButtonProps {
   color: color;
@@ -71,9 +71,9 @@ export const CalendarButton = ({
     >
       {/* Main Button */}
       <div>
-        <LinkButton link={googleCalendarUrl} size="md" color={color}>
+        <Button href={googleCalendarUrl} size="md" color={color}>
           Legg til i kalender
-        </LinkButton>
+        </Button>
       </div>
 
       {/* Dropdown Menu */}

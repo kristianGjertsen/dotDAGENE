@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Footer } from '../../components/PageSections/Footer/Footer';
 import { Header } from '../../components/PageSections/Header/Header';
-import { LinkButton } from '../../components/Elements/LinkButton';
+import { Button } from '../../components/Elements/Button';
 import { ToggleSlider } from '../../components/Elements/ToggleSlider';
 import {
   contactLinkClasses,
@@ -132,9 +132,9 @@ export const FaqPage = () => {
               </a>
               , så hjelper vi deg med alt fra praktiske spørsmål til samarbeid.
             </p>
-            <LinkButton link="/kontakt" color="primary" size="xl">
+            <Button href="/kontakt" color="primary" size="xl">
               Kontakt Oss
-            </LinkButton>
+            </Button>
           </section>
         </section>
       </AppLayout>

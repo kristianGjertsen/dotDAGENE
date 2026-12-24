@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './AnimatedLogo/Logo';
-import { LinkButton } from '../../Elements/LinkButton';
+import { Button } from '../../Elements/Button';
 
 type NavItem = {
   label: string;
@@ -43,14 +43,14 @@ export const Header = () => {
         </Link>
         <nav className="hidden items-center gap-2 sm:gap-2 lg:flex">
           {navItems.map((item) => (
-            <LinkButton
+            <Button
               key={`desktop-${item.href}`}
-              link={item.href}
+              href={item.href}
               color={item.color}
               size={'sm'}
             >
               {item.label}
-            </LinkButton>
+            </Button>
           ))}
         </nav>
         <button
@@ -86,15 +86,15 @@ export const Header = () => {
             const onClick = item.href === '/' ? scrollToTop : closeMenu;
             return (
               <div className="w-full" key={`mobile-${item.href}`}>
-                <LinkButton
-                  link={item.href}
+                <Button
+                  href={item.href}
                   color={item.color}
                   size={item.sizeMobile ?? 'lg'}
                   onClick={onClick}
                   className="w-full"
                 >
                   {item.label}
-                </LinkButton>
+                </Button>
               </div>
             );
           })}

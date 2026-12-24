@@ -11,7 +11,7 @@ import { Footer } from '../../components/PageSections/Footer/Footer';
 import { Header } from '../../components/PageSections/Header/Header';
 //import { Info } from '../../components/Elements/Info';
 import { InfoWithButton } from '../../components/Elements/InfoWithButton';
-import { LinkButton } from '../../components/Elements/LinkButton';
+import { Button } from '../../components/Elements/Button';
 import { BannerBig, BannerSmall, CalendarButton, Countdown } from '.';
 import { AppLayout } from '../../components/Layout/AppLayout';
 import StandMap from './StandMap/StandMap';
@@ -53,14 +53,7 @@ export const HomePage = () => {
       <AppLayout>
         <h1 className="sr-only">dotDAGENE – karrieredager på NTNU</h1>
         <div className="my-10 px-3 text-center">
-          <LinkButton
-            link="/advent"
-            color="advent"
-            size="xl"
-            className="w-full max-w-2xl whitespace-normal! [&>span:last-child]:py-6 sm:[&>span:last-child]:text-4xl"
-          >
-            Se adventskalenderen
-          </LinkButton>
+          
         </div>
         <div className="relative left-1/2 block w-screen -translate-x-1/2 md:hidden">
           <BannerSmall />
@@ -72,13 +65,13 @@ export const HomePage = () => {
         <Countdown />
         <section className="px-6 py-20 sm:px-12 lg:px-20">
           <InfoWithButton
-            titelChildren="Vi gjentar suksessen fra i fjor"
+            title="Vi gjentar suksessen fra i fjor"
             color="white"
             backImg="white"
             button={
-              <LinkButton link="/kontakt" color="primary" size="md">
+              <Button href="/kontakt" color="primary" size="md">
                 Meld interesse
-              </LinkButton>
+              </Button>
             }
           >
             dotDAGENE er karrieredagene innen digitalisering og teknologi, og
@@ -92,7 +85,7 @@ export const HomePage = () => {
           <section className="flex w-full flex-col items-stretch justify-center gap-x-4 gap-y-10 sm:flex-row">
             <div className="flex w-full sm:w-1/2">
               <InfoWithButton
-                titelChildren="Flere hundre studenter"
+                title="Flere hundre studenter"
                 color="white"
                 backImg="white"
                 button={null}
@@ -106,14 +99,14 @@ export const HomePage = () => {
 
             <div className="flex w-full sm:w-1/2">
               <InfoWithButton
-                titelChildren="Forrige dotDAGENE"
+                title="Forrige dotDAGENE"
                 color="primary"
                 backImg="green"
                 icon={ClockIcon}
                 button={
-                  <LinkButton link="/forrige-dotdagene" color="white" size="md">
+                  <Button href="/forrige-dotdagene" color="white" size="md">
                     Se dotDAGENE 2026
-                  </LinkButton>
+                  </Button>
                 }
               >
                 Se tilbake på dotDAGENE 2026 med deltakende bedrifter og
@@ -141,7 +134,7 @@ export const HomePage = () => {
             <section className="flex w-full flex-col items-stretch justify-center gap-x-4 gap-y-10">
               <div className="flex w-full">
                 <InfoWithButton
-                  titelChildren="Stands"
+                  title="Stands"
                   color="primary"
                   backImg="green"
                   button={<CalendarButton color="white" />}
@@ -165,7 +158,7 @@ export const HomePage = () => {
               { /* 
               <div className="flex w-full">
                 <Info
-                  titelChildren="Kveldsarrangement"
+                  title="Kveldsarrangement"
                   color="white"
                   backImg="white"
                   icon={SparklesIcon}
