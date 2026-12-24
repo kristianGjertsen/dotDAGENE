@@ -63,7 +63,7 @@ export const AboutUsPage = () => {
         <section className="mx-auto mt-24 mb-16 max-w-6xl px-4 text-center sm:px-8 lg:px-10">
 
           <InfoWithButton
-            titelChildren="Vil du samarbeide med oss?"
+            title="Vil du samarbeide med oss?"
             color="primary"
             backImg="green"
             button={<Button href="/kontakt" color="white">

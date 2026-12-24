@@ -34,11 +34,7 @@ const ContactItem = ({
       onMouseEnter={() => iconRef.current?.startAnimation()}
       onMouseLeave={() => iconRef.current?.stopAnimation()}
     >
-      <Icon
-        ref={iconRef}
-        size={35}
-        className="text-tertiary mb-2 h-8 w-8 shrink-0"
-      />
+      <Icon ref={iconRef} size={35} className="text-tertiary h-8 w-8 shrink-0 mb-2" />
       {href ? (
         <a
           href={href}
@@ -82,11 +78,7 @@ export const Footer = () => (
         <ContactItem icon={Mail} href="mailto:kontakt@dotdagene.no">
           kontakt@dotdagene.no
         </ContactItem>
-        <ContactItem
-          icon={MapPinIcon}
-          href="https://link.mazemap.com/aev0cjsq"
-          external
-        >
+        <ContactItem icon={MapPinIcon} href="https://link.mazemap.com/aev0cjsq" external>
           Realfagbygget U1 NTNU Gløshaugen, Trondheim
         </ContactItem>
         <ContactItem icon={CalendarDays}>9. februar 2027</ContactItem>

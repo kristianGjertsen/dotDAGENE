@@ -65,7 +65,7 @@ export const HomePage = () => {
         <Countdown />
         <section className="px-6 py-20 sm:px-12 lg:px-20">
           <InfoWithButton
-            titelChildren="Vi gjentar suksessen fra i fjor"
+            title="Vi gjentar suksessen fra i fjor"
             color="white"
             backImg="white"
             button={
@@ -85,7 +85,7 @@ export const HomePage = () => {
           <section className="flex w-full flex-col items-stretch justify-center gap-x-4 gap-y-10 sm:flex-row">
             <div className="flex w-full sm:w-1/2">
               <InfoWithButton
-                titelChildren="Flere hundre studenter"
+                title="Flere hundre studenter"
                 color="white"
                 backImg="white"
                 button={null}
@@ -99,7 +99,7 @@ export const HomePage = () => {
 
             <div className="flex w-full sm:w-1/2">
               <InfoWithButton
-                titelChildren="Forrige dotDAGENE"
+                title="Forrige dotDAGENE"
                 color="primary"
                 backImg="green"
                 icon={ClockIcon}
@@ -134,7 +134,7 @@ export const HomePage = () => {
             <section className="flex w-full flex-col items-stretch justify-center gap-x-4 gap-y-10">
               <div className="flex w-full">
                 <InfoWithButton
-                  titelChildren="Stands"
+                  title="Stands"
                   color="primary"
                   backImg="green"
                   button={<CalendarButton color="white" />}
@@ -158,7 +158,7 @@ export const HomePage = () => {
               { /* 
               <div className="flex w-full">
                 <Info
-                  titelChildren="Kveldsarrangement"
+                  title="Kveldsarrangement"
                   color="white"
                   backImg="white"
                   icon={SparklesIcon}
