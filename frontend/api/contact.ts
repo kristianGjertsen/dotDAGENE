@@ -113,11 +113,19 @@ Hilsen dotDAGENE
   ];
 }
 
-export function createResendClient(): EmailClient {
-  const resend = new Resend(process.env.RESEND_API_KEY);
+export function createResendClient(
+  apiKey = process.env.RESEND_API_KEY,
+): EmailClient {
+  const resend = new Resend(apiKey);
 
   return {
-    send: (payload) => resend.emails.send(payload),
+    async send(payload) {
+      const { data, error } = await resend.emails.send(payload);
+      if (error) {
+        throw new Error(`Resend: ${error.message}`);
+      }
+      return data;
+    },
   };
 }
 

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import routes from '../routes.json';
 
-/** Keep metadata in sync when React Router navigates without a document load. */
+// Keep metadata in sync when React Router navigates without a document load.
 export function RouteSeo() {
   const { pathname } = useLocation();
 

@@ -1,16 +1,9 @@
-import type { ReactNode } from 'react';
-import { SnowOverlay } from '../Elements/SnowOverlay';
+import type { PropsWithChildren } from 'react';
 
-export const AppLayout = ({
-  children,
-  snow = true,
-}: {
-  children: ReactNode;
-  snow?: boolean;
-}) => (
+//Layout component that wraps the entire application
+export const AppLayout = ({ children }: PropsWithChildren) => (
   <main className="bg-dotbackground relative isolate min-h-screen">
-    {snow && <SnowOverlay />}
-    <div className="relative z-10 mx-auto flex w-full max-w-[90rem] flex-col px-3 sm:px-5 lg:px-6">
+    <div className="relative z-10 mx-auto flex max-w-[90rem] flex-col px-3 sm:px-5 lg:px-6">
       {children}
     </div>
   </main>

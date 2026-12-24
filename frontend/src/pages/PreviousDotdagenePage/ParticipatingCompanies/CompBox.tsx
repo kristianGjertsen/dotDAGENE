@@ -1,4 +1,4 @@
-import { LinkButton } from "../../../components/Elements/LinkButton";
+import { Button } from "../../../components/Elements/Button";
 import { CompanyLogo } from "./CompanyLogo";
 
 export type Company = {
@@ -57,9 +57,9 @@ export const CompBox = ({ company, onClose }: CompBoxProps) => {
             )}
             {company.website && (
 
-                <LinkButton link={company.website ?? ''} color="primary" size="sm">
+                <Button href={company.website ?? ''} color="primary" size="sm">
                     Besøk nettside
-                </LinkButton>
+                </Button>
 
             )
             }
