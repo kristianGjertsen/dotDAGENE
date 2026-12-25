@@ -10,6 +10,14 @@ import {
 
 const liveTestRecipient = process.env.LOCAL_TEST_EMAIL;
 
+// Testen sender ekte e-post. Den hoppes over med mindre den startes med
+// `npm run test:contact:live`, så den ikke sender noe når alle tester kjøres.
+const startedOnPurpose =
+  process.env.npm_lifecycle_event === 'test:contact:live';
+const skip = startedOnPurpose
+  ? false
+  : 'Sender ekte e-post. Kjør npm run test:contact:live for å sende.';
+
 type TestResponse = {
   statusCode: number;
   body: unknown;
@@ -50,7 +58,7 @@ function createLiveTestEmailClient(): EmailClient {
   };
 }
 
-test('sender ekte testmail via Resend til testadressen fra .env', async () => {
+test('sender ekte testmail via Resend til testadressen fra .env', { skip }, async () => {
   assert.ok(
     liveTestRecipient,
     'LOCAL_TEST_EMAIL må være satt i .env eller miljøet.',

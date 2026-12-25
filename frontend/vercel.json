@@ -21,6 +21,10 @@
       "destination": "/om/index.html"
     },
     {
+      "source": "/logo",
+      "destination": "/logo/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/"
     }

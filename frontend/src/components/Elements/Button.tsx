@@ -41,7 +41,8 @@ export const Button = ({
   );
 
   // Interne lenker bytter side uten å laste hele nettsiden på nytt.
-  if (props.href?.startsWith('/')) {
+  // Nedlastinger peker også på egne adresser, men er filer og ikke sider.
+  if (props.href?.startsWith('/') && props.download === undefined) {
     const { href, ...linkProps } = props;
     return (
       <Link

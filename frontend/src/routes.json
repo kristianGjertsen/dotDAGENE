@@ -38,5 +38,11 @@
     "changefreq": "weekly",
     "title": "Om oss  | dotDAGENE",
     "description": "Bli kjent med informatikkstudentene bak dotDAGENE ved NTNU og hvordan vi skaper møteplasser mellom IT-studenter og relevante arbeidsgivere."
+  },
+  {
+    "path": "/logo",
+    "excludeFromSitemap": true,
+    "title": "Logoer | dotDAGENE",
+    "description": "Se og last ned logoene til dotDAGENE som SVG og PNG."
   }
 ]
