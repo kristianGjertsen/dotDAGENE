@@ -15,9 +15,6 @@ export const AboutUsPage = () => {
 
             <div className="space-y-6">
 
-              <p className="text-sm font-semibold tracking-[0.4em] text-gray-600">
-                OM OSS
-              </p>
               <h1 className="text-4xl font-semibold md:text-5xl">
                 Karrieredager skreddersydd for IT-studenter
               </h1>
@@ -33,11 +30,6 @@ export const AboutUsPage = () => {
                 dotDAGENE er for deg som ønsker mer enn bare en rask introduksjon. Her legger vi til rette for ekte dialog mellom studenter og bransjen.
               </p>
 
-
-
-              <div className="relative mt-20">
-                <div className="absolute left-4 top-4 h-full w-full" aria-hidden />
-              </div>
             </div>
 
             <div className="border-3 border-black bg-white p-3 sm:p-6 space-y-4">

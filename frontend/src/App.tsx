@@ -8,16 +8,12 @@ import {
 import { FaqPage } from './pages/FaqPage/FaqPage';
 import { HomePage } from './pages/HomePage/HomePage';
 import { AboutUsPage } from './pages/AboutUsPage/AboutUsPage';
+import { LogoPage } from './pages/LogoPage/LogoPage';
 import { ContactPage } from './pages/ContactPage/ContactPage';
 import { PreviousDotdagenePage } from './pages/PreviousDotdagenePage/PreviousDotdagenePage';
-import routeManifest from './routes.json';
+import { NotFoundPage } from './pages/NotFoundPage/NotFoundPage';
+import routes from './routes.json';
 import { RouteSeo } from './components/RouteSeo';
-
-type RouteDefinition = {
-  path: string;
-};
-
-const routes: RouteDefinition[] = routeManifest;
 
 const routeComponents: Record<string, JSX.Element> = {
   '/': <HomePage />,
@@ -25,6 +21,7 @@ const routeComponents: Record<string, JSX.Element> = {
   '/forrige-dotdagene': <PreviousDotdagenePage />,
   '/faq': <FaqPage />,
   '/om': <AboutUsPage />,
+  '/logo': <LogoPage />,
 };
 
 const ScrollManager = () => {
@@ -38,9 +35,10 @@ const ScrollManager = () => {
 
   useEffect(() => {
     if (!location.hash) {
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
-  }, [location.hash, location.pathname, location.search]);
+    // location.key endres ved hvert klikk, også på lenken til siden man er på.
+  }, [location.hash, location.key]);
 
   return null;
 };
@@ -61,6 +59,7 @@ export function App() {
 
           return <Route key={path} path={path} element={element} />;
         })}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Router>
   );

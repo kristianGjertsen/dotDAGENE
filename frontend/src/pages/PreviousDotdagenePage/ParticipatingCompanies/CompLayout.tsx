@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import companiesData from './Companies.json';
 import { CompBox, type Company } from './CompBox';
-import { CompanyLogo } from './CompanyLogo';
+import { CompanyLogo } from '../../../components/Elements/CompanyLogo';
 
 export const CompLayout = () => {
     const [activeCompany, setActiveCompany] = useState<Company | null>(null);
@@ -76,7 +76,7 @@ export const CompLayout = () => {
                     onClick={() => setActiveCompany(null)}
                 >
                     <div
-                        className="relative w-full max-w-2xl animate-modal-drop"
+                        className="relative w-full max-w-2xl animate-modal-drop motion-reduce:animate-none"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <CompBox

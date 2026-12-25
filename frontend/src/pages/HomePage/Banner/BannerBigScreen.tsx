@@ -1,3 +1,4 @@
+import { event } from '../../../lib/event';
 import { MaskedStroke } from "../MaskedStroke";
 
 export const BannerBig = () => {
@@ -67,27 +68,27 @@ export const BannerBig = () => {
 
         {/* Tekst, hardkodet på kordinater*/}
         <g>
-          <text x="290" y="65" fontSize="32" fontWeight="bold" fill="black">
+          <text x="290" y="65" fontSize="30.1" fontWeight="bold" fill="black">
             Nyeste
           </text>
 
           <text
             x="340"
             y="100"
-            fontSize="32"
+            fontSize="30.1"
             fontWeight="bold"
             fill="#677B4C"
           >
             karrieredagene
           </text>
 
-          <text x="455" y="140" fontSize="32" fontWeight="bold">
+          <text x="455" y="140" fontSize="30.1" fontWeight="bold">
             <tspan fill="#000">på </tspan>
             <tspan fill="#000000">NTNU</tspan>
           </text>
 
-          <text x="520" y="180" fontSize="32" fontWeight="bold" fill="#000">
-            <tspan fill="#000000">9. februar</tspan>
+          <text x="520" y="180" fontSize="30.1" fontWeight="bold" fill="#000">
+            <tspan fill="#000000">{event.dayAndMonth}</tspan>
           </text>
         </g>
       </svg>

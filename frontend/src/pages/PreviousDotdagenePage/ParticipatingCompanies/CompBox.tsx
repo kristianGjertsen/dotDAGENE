@@ -1,5 +1,5 @@
 import { Button } from "../../../components/Elements/Button";
-import { CompanyLogo } from "./CompanyLogo";
+import { CompanyLogo } from "../../../components/Elements/CompanyLogo";
 
 export type Company = {
     name: string;

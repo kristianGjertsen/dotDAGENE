@@ -7,8 +7,6 @@ type NavItem = {
   label: string;
   href: string;
   color: 'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'white';
-  sizeDesktop?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-  sizeMobile?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 };
 
 const navItems: NavItem[] = [
@@ -89,7 +87,7 @@ export const Header = () => {
                 <Button
                   href={item.href}
                   color={item.color}
-                  size={item.sizeMobile ?? 'lg'}
+                  size="lg"
                   onClick={onClick}
                   className="w-full"
                 >

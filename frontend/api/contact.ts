@@ -1,7 +1,9 @@
 import { Resend } from 'resend';
+import { contactLimits } from '../src/lib/contactLimits.js';
 
 export type ContactRequest = {
   method?: string;
+  headers?: Record<string, string | string[] | undefined>;
   body?: unknown;
   [Symbol.asyncIterator]?: () => AsyncIterator<Buffer | string>;
 };
@@ -12,13 +14,7 @@ export type ContactResponse = {
   end: () => ContactResponse;
 };
 
-type ContactPayload = {
-  bedriftsnavn?: string;
-  kontaktperson?: string;
-  stilling?: string;
-  epost?: string;
-  melding?: string;
-};
+type ContactPayload = Record<keyof typeof contactLimits, string>;
 
 type EmailPayload = {
   from: string;
@@ -51,32 +47,92 @@ async function readBody(req: ContactRequest) {
   return raw ? JSON.parse(raw) : {};
 }
 
-function validatePayload(body: ContactPayload) {
-  const { bedriftsnavn, kontaktperson, stilling, epost } = body;
+const RATE_LIMIT = 5;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
 
-  if (!bedriftsnavn || !kontaktperson || !stilling || !epost) {
-    return 'Mangler felt';
-  }
+/**
+ * Begrenser innsendinger per IP-adresse. Tellingen ligger i minnet til hver
+ * serverinstans, så den bremser spam, men er ingen absolutt grense.
+ */
+function createRateLimiter() {
+  const submissions = new Map<string, number[]>();
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(epost)) {
-    return 'Ugyldig e-post';
-  }
+  return (ip: string) => {
+    const now = Date.now();
+    for (const [key, times] of submissions) {
+      const recent = times.filter((time) => now - time < RATE_WINDOW_MS);
+      if (recent.length) submissions.set(key, recent);
+      else submissions.delete(key);
+    }
 
-  return null;
+    const times = submissions.get(ip) ?? [];
+    if (times.length >= RATE_LIMIT) return false;
+    submissions.set(ip, [...times, now]);
+    return true;
+  };
 }
 
-function buildEmails(
-  body: Required<
-    Pick<
-      ContactPayload,
-      'bedriftsnavn' | 'kontaktperson' | 'stilling' | 'epost'
-    >
-  > &
-    Pick<ContactPayload, 'melding'>,
-) {
-  const { bedriftsnavn, kontaktperson, stilling, epost, melding } = body;
+/** Vercel setter disse selv, så avsenderen kan ikke forfalske dem. */
+function getClientIp({ headers }: ContactRequest) {
+  const value = headers?.['x-real-ip'] ?? headers?.['x-forwarded-for'];
+  return (Array.isArray(value) ? value[0] : value)?.split(',')[0].trim();
+}
 
+function parsePayload(
+  body: unknown,
+): { payload: ContactPayload } | { error: string } {
+  const input = (body && typeof body === 'object' ? body : {}) as Record<
+    string,
+    unknown
+  >;
+
+  // Feltet er skjult for mennesker, så bare roboter fyller det ut.
+  if (input.ekstra_info) return { error: 'Innsendingen ble avvist' };
+
+  const text = (key: keyof ContactPayload) => {
+    const value = input[key];
+    return typeof value === 'string' ? value.trim() : '';
+  };
+  const singleLine = (key: keyof ContactPayload) =>
+    text(key).replace(/\s+/g, ' ');
+
+  const payload: ContactPayload = {
+    bedriftsnavn: singleLine('bedriftsnavn'),
+    kontaktperson: singleLine('kontaktperson'),
+    stilling: singleLine('stilling'),
+    epost: text('epost'),
+    melding: text('melding'),
+  };
+  const { bedriftsnavn, kontaktperson, stilling, epost } = payload;
+
+  if (!bedriftsnavn || !kontaktperson || !stilling || !epost) {
+    return { error: 'Mangler felt' };
+  }
+
+  const keys = Object.keys(contactLimits) as (keyof ContactPayload)[];
+  if (keys.some((key) => payload[key].length > contactLimits[key])) {
+    return { error: 'Et av feltene er for langt' };
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epost)) {
+    return { error: 'Ugyldig e-post' };
+  }
+
+  // Disse gjentas i kvitteringen, som går til en adresse vi ikke har bekreftet.
+  if (/:\/\/|www\./i.test(`${bedriftsnavn} ${kontaktperson}`)) {
+    return { error: 'Navn kan ikke inneholde lenker' };
+  }
+
+  return { payload };
+}
+
+function buildEmails({
+  bedriftsnavn,
+  kontaktperson,
+  stilling,
+  epost,
+  melding,
+}: ContactPayload) {
   return [
     {
       from: 'dotDAGENE <kontakt@dotdagene.no>',
@@ -95,16 +151,14 @@ ${melding || '(tom)'}
     },
     {
       from: 'dotDAGENE <kontakt@dotdagene.no>',
+      // Meldingen gjentas ikke her. Ellers kunne skjemaet brukes til å sende
+      // egen tekst til fremmede.
       to: [epost],
       subject: 'Vi har mottatt henvendelsen din',
       text: `
 Hei ${kontaktperson},
 
 Takk for henvendelsen om ${bedriftsnavn}. Vi tar kontakt så snart vi kan.
-
-
-Din melding:
-${melding || '(ingen melding sendt inn)'}
 
 
 Hilsen dotDAGENE
@@ -132,34 +186,42 @@ export function createResendClient(
 export function createContactHandler(
   emailClient: EmailClient = createResendClient(),
 ) {
+  const isAllowed = createRateLimiter();
+
   return async function handler(req: ContactRequest, res: ContactResponse) {
     try {
       if (req.method !== 'POST') return res.status(405).end();
 
-      let body: ContactPayload;
+      let body: unknown;
       try {
         body = await readBody(req);
       } catch {
         return res.status(400).json({ error: 'Ugyldig JSON' });
       }
 
-      const validationError = validatePayload(body || {});
-      if (validationError) {
-        return res.status(400).json({ error: validationError });
+      const result = parsePayload(body);
+      if ('error' in result) {
+        return res.status(400).json({ error: result.error });
       }
 
-      const emails = buildEmails(
-        body as Required<
-          Pick<
-            ContactPayload,
-            'bedriftsnavn' | 'kontaktperson' | 'stilling' | 'epost'
-          >
-        > &
-          Pick<ContactPayload, 'melding'>,
-      );
+      const ip = getClientIp(req);
+      if (ip && !isAllowed(ip)) {
+        return res
+          .status(429)
+          .json({ error: 'For mange henvendelser. Prøv igjen om ti minutter' });
+      }
+
+      const emails = buildEmails(result.payload);
 
       await emailClient.send(emails[0]);
-      await emailClient.send(emails[1]);
+
+      // Henvendelsen er levert. En feil i kvitteringen skal ikke få avsender til
+      // å tro at den ikke kom fram.
+      try {
+        await emailClient.send(emails[1]);
+      } catch (err) {
+        console.error('contact-api: kvittering kunne ikke sendes:', err);
+      }
 
       return res.status(200).json({ ok: true });
     } catch (err) {
@@ -169,9 +231,13 @@ export function createContactHandler(
   };
 }
 
+// Gjenbrukes mellom kall, slik at tellingen av innsendinger huskes.
+let defaultHandler: ReturnType<typeof createContactHandler> | undefined;
+
 export default async function handler(
   req: ContactRequest,
   res: ContactResponse,
 ) {
-  return createContactHandler()(req, res);
+  defaultHandler ??= createContactHandler();
+  return defaultHandler(req, res);
 }

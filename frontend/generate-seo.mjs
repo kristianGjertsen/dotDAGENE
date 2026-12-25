@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { fillEventPlaceholders } from './src/lib/event.ts';
 
 const root = new URL('./', import.meta.url);
 const routes = JSON.parse(await readFile(new URL('src/routes.json', root), 'utf8'));
@@ -9,14 +10,15 @@ const escapeHtml = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&q
 // Ship each route's metadata in the initial HTML, before JavaScript executes.
 for (const route of routes) {
   const url = new URL(route.path, 'https://dotdagene.no').href;
+  const description = fillEventPlaceholders(route.description);
   let html = template.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(route.title)}</title>`);
   for (const [attribute, key, value] of [
-    ['name', 'description', route.description],
+    ['name', 'description', description],
     ['property', 'og:title', route.title],
-    ['property', 'og:description', route.description],
+    ['property', 'og:description', description],
     ['property', 'og:url', url],
     ['name', 'twitter:title', route.title],
-    ['name', 'twitter:description', route.description],
+    ['name', 'twitter:description', description],
   ]) {
     html = html.replace(new RegExp(`<meta ${attribute}="${key}"\\s+content="[^"]*"\\s*/?>`), `<meta ${attribute}="${key}" content="${escapeHtml(value)}" />`);
   }

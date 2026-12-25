@@ -1,44 +1,11 @@
-export type StandId =
-  | 'stand-1'
-  | 'stand-2'
-  | 'stand-3'
-  | 'stand-4'
-  | 'stand-5'
-  | 'stand-6'
-  | 'stand-7'
-  | 'stand-8'
-  | 'stand-9'
-  | 'stand-10'
-  | 'stand-11'
-  | 'stand-12';
+import type { Stand } from '../../../components/Elements/StandMap';
 
-export type StandData = {
-  label: string;
-  company: string;
-};
+const STAND_COUNT = 12;
 
-const standIds: StandId[] = [
-  'stand-1',
-  'stand-2',
-  'stand-3',
-  'stand-4',
-  'stand-5',
-  'stand-6',
-  'stand-7',
-  'stand-8',
-  'stand-9',
-  'stand-10',
-  'stand-11',
-  'stand-12',
-];
-
-// dotDAGENE 2027 er én dag, 9. februar.
-export const stands = Object.fromEntries(
-  standIds.map((id, index) => [
-    id,
-    {
-      label: String(index + 1),
-      company: 'Kommer snart',
-    },
+// Bytt ut «Kommer snart» med bedriftsnavn etter hvert som standene fylles.
+export const stands: Record<string, Stand> = Object.fromEntries(
+  Array.from({ length: STAND_COUNT }, (_, index) => [
+    `stand-${index + 1}`,
+    { label: String(index + 1), company: 'Kommer snart' },
   ]),
-) as Record<StandId, StandData>;
+);
