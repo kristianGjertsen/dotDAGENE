@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 
 const contactLinkClasses =
   'underline decoration-2 decoration-black underline-offset-4 hover:text-primary hover:decoration-primary transition-colors duration-150';
@@ -47,9 +48,9 @@ export const faqsForCompanies: FaqItem[] = [
     answer: (
       <>
         Bedrifter kan melde interesse via{' '}
-        <a href="/kontakt" className={contactLinkClasses}>
+        <Link to="/kontakt" className={contactLinkClasses}>
           interesseskjemaet
-        </a>{' '}
+        </Link>{' '}
         eller e-post. Vi følger opp med praktisk informasjon, standplassering
         og avtale om videre samarbeid.
       </>
@@ -66,9 +67,9 @@ export const faqsForCompanies: FaqItem[] = [
       <>
         Pris og pakker tilpasses størrelsen på bedriften og hvordan dere ønsker
         å delta. Ta kontakt med oss via{' '}
-        <a href="/kontakt" className={contactLinkClasses}>
+        <Link to="/kontakt" className={contactLinkClasses}>
           interesseskjemaet
-        </a>
+        </Link>
         , så finner vi en løsning som passer dere.
       </>
     ),

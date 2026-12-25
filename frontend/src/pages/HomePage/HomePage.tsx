@@ -11,7 +11,10 @@ import { InfoWithButton } from '../../components/Elements/InfoWithButton';
 import { Button } from '../../components/Elements/Button';
 import { BannerBig, BannerSmall, CalendarButton, Countdown } from '.';
 import { AppLayout } from '../../components/Layout/AppLayout';
-import StandMap from './StandMap/StandMap';
+import { StandMap } from '../../components/Elements/StandMap';
+import { event } from '../../lib/event';
+import { stands } from './StandMap/StandData';
+import standMapUrl from './StandMap/standkart_interactive.svg';
 
 export const HomePage = () => {
   useEffect(() => {
@@ -96,7 +99,7 @@ export const HomePage = () => {
                 Oppdag mulighetene
               </h2>
               <p className="mt-5 text-center">
-                dotDAGENE 2027 samler studenter og bedrifter innen teknologi og
+                dotDAGENE {event.year} samler studenter og bedrifter innen teknologi og
                 digitalisering. Her kan du bygge nettverk, utforske
                 karrieremuligheter og møte aktører fra bransjen. Arrangementet
                 er en arena for nye kontakter, faglig inspirasjon og samarbeid
@@ -124,8 +127,11 @@ export const HomePage = () => {
               </div>
 
               <StandMap
-                title="Standkart for dotDAGENE 2027"
+                title={`Standkart for dotDAGENE ${event.year}`}
                 description="Hover eller trykk på standene for å se hvem som står hvor."
+                svgUrl={standMapUrl}
+                stands={stands}
+                className="mt-20"
               />
             </section>
           </div>

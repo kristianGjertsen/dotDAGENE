@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { event, venue } from '../../../lib/event';
 import AnimatedLogo from './AnimatedLogo';
 import {
   CalendarIcon,
@@ -71,10 +72,10 @@ export const Footer = () => (
         <ContactItem icon={MailIcon} href="mailto:kontakt@dotdagene.no">
           kontakt@dotdagene.no
         </ContactItem>
-        <ContactItem icon={MapPinIcon} href="https://link.mazemap.com/aev0cjsq" external>
-          Realfagbygget U1 NTNU Gløshaugen, Trondheim
+        <ContactItem icon={MapPinIcon} href={venue.mapUrl} external>
+          {venue.building} {venue.room} NTNU {venue.campus}, {venue.city}
         </ContactItem>
-        <ContactItem icon={CalendarIcon}>9. februar 2027</ContactItem>
+        <ContactItem icon={CalendarIcon}>{event.date}</ContactItem>
       </section>
 
       <p className="w-full pt-2 text-center text-gray-100">© 2026 dotDAGENE</p>

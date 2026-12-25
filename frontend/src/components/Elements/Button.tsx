@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
+import { Link } from 'react-router-dom';
 import { colorMap, type color } from '../../lib/colors';
 
 const sizeClasses = {
@@ -38,6 +39,21 @@ export const Button = ({
       </span>
     </>
   );
+
+  // Interne lenker bytter side uten å laste hele nettsiden på nytt.
+  if (props.href?.startsWith('/')) {
+    const { href, ...linkProps } = props;
+    return (
+      <Link
+        {...linkProps}
+        to={href}
+        draggable={false}
+        className={outerClassName}
+      >
+        {content}
+      </Link>
+    );
+  }
 
   if (props.href !== undefined) {
     return (

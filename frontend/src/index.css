@@ -18,6 +18,15 @@ body {
   --color-quaternary: #D5DEC9;
   --color-header: #FFFBF1;
   --color-footer: #343E26;
+
+  --animate-modal-drop: modal-drop 0.25s ease-out;
+
+  @keyframes modal-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-24px);
+    }
+  }
 }
 
 .sr-only {

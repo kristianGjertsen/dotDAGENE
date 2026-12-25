@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Footer } from '../../components/PageSections/Footer/Footer';
 import { Header } from '../../components/PageSections/Header/Header';
 import { Button } from '../../components/Elements/Button';
@@ -11,9 +12,6 @@ import {
 import { AppLayout } from '../../components/Layout/AppLayout';
 import { backgroundPatternOpacity } from '../../lib/backgroundPattern';
 import backtemp from '../../assets/backgroundInv.svg';
-
-// Alternerende farger, tonet ned
-const colorCycle = ['bg-white'];
 
 const getAlternatingBackImageRotation = (index: number) => {
   return index % 2 === 0 ? '' : 'rotate-180';
@@ -66,13 +64,12 @@ export const FaqPage = () => {
           <section className="mx-auto mt-12 grid max-w-5xl gap-4">
             {visibleFaqs.map((faq, index) => {
               const isOpen = openIndex === index;
-              const backgroundColor = colorCycle[index % colorCycle.length];
               const backImageRotation = getAlternatingBackImageRotation(index);
 
               return (
                 <article
                   key={faq.question}
-                  className={`relative overflow-hidden border-3 border-black shadow-[8px_8px_0_0_rgba(0,0,0,0.1)] ${backgroundColor}`}
+                  className="relative overflow-hidden border-3 border-black bg-white shadow-[8px_8px_0_0_rgba(0,0,0,0.1)]"
                 >
                   <div
                     className={`absolute top-0 left-0 h-[260px] w-full bg-cover bg-top ${backImageRotation}`}
@@ -123,9 +120,9 @@ export const FaqPage = () => {
             </p>
             <p className="mt-3 pb-10 text-gray-700">
               Send oss en e-post eller meld interesse via{' '}
-              <a href="/kontakt" className={contactLinkClasses}>
+              <Link to="/kontakt" className={contactLinkClasses}>
                 interesseskjemaet
-              </a>
+              </Link>
               , så hjelper vi deg med alt fra praktiske spørsmål til samarbeid.
             </p>
             <Button href="/kontakt" color="primary" size="xl">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { event, venue } from '../../../lib/event';
 import './Countdown.css';
 
 interface TimeRemaining {
@@ -15,11 +16,9 @@ const countdownItems: { key: keyof TimeRemaining; label: string }[] = [
   { key: 'seconds', label: 'Sekunder' },
 ];
 
-const targetDate = new Date('2027-02-09T10:00:00');
-
 const calculateTimeRemaining = (): TimeRemaining => {
   const now = new Date();
-  const difference = targetDate.getTime() - now.getTime();
+  const difference = event.startsAt.getTime() - now.getTime();
 
   if (difference <= 0) {
     return { days: 0, hours: 0, minutes: 0, seconds: 0 };
@@ -92,13 +91,13 @@ export const Countdown = () => {
         ))}
       </div>
       <div>
-        9. februar 2027 ·&nbsp;
+        {event.date} ·&nbsp;
         <a
-          href="https://link.mazemap.com/aev0cjsq"
+          href={venue.mapUrl}
           className="font-medium underline"
           target="_blank"
         >
-          Realfagbygget U1, Gløshaugen
+          {venue.building} {venue.room}, {venue.campus}
         </a>
       </div>
     </section>

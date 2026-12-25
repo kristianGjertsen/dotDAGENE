@@ -1,3 +1,4 @@
+import { event } from '../../../lib/event';
 import { MaskedStroke } from "../MaskedStroke";
 
 export const BannerSmall = () => {
@@ -104,7 +105,7 @@ export const BannerSmall = () => {
               fontWeight="bold"
               fill="#000000"
             >
-              9. februar
+              {event.dayAndMonth}
             </text>
           </g>
         </svg>

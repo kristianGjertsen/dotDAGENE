@@ -2,7 +2,9 @@ import { AppLayout } from '../../components/Layout/AppLayout';
 import { Footer } from '../../components/PageSections/Footer/Footer';
 import { Header } from '../../components/PageSections/Header/Header';
 import { CompLayout } from './ParticipatingCompanies/CompLayout';
-import StandMap from './StandMap/StandMap';
+import { StandMap } from '../../components/Elements/StandMap';
+import { stands } from './StandMap/StandData';
+import standMapUrl from './StandMap/standkart_interactive.svg';
 
 export const PreviousDotdagenePage = () => {
   return (
@@ -20,10 +22,13 @@ export const PreviousDotdagenePage = () => {
           </section>
 
           <div className="mx-auto mt-20 flex max-w-5xl flex-col gap-20">
-            <div className="mx-auto w-full max-w-[600px]">
+            <div className="mx-auto w-full max-w-[800px]">
               <StandMap
                 title="Standkart fra arrangementet"
                 description="Hover eller trykk på standene for å se hvilke bedrifter som stod hvor."
+                svgUrl={standMapUrl}
+                stands={stands}
+                showLogos
               />
             </div>
 

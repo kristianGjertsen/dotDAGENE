@@ -1,20 +1,9 @@
 import crypto from 'crypto';
+import { calendarEvent } from '../src/lib/event.js';
 
 // --- Domenekonfig ---
 const HOSTNAME = 'dotdagene.no';
 const BASE_HTTP = `https://${HOSTNAME}`;
-
-// --- Eventinformasjon ---
-const EVENT_TITLE = 'dotDAGENE: Stands';
-const EVENT_LOC = 'NTNU Realfagbygget, U1';
-const EVENT_DESC = 'Stands under dotDAGENE – velkommen!';
-
-/**
- * 9. februar 2027 kl. 10:00-15:00 Europe/Oslo (CET = UTC+1)
- * UTC blir 09:00-14:00Z (ingen sommertid i februar).
- */
-const DTSTART_UTC = '20270209T090000Z';
-const DTEND_UTC = '20270209T140000Z';
 
 // --- Hjelpefunksjoner ---
 function escapeICS(s: string) {
@@ -84,11 +73,11 @@ function buildICS() {
     ...buildEvent({
       uid: `${crypto.randomUUID()}@${HOSTNAME}`,
       dtstampUtc,
-      dtstartUtc: DTSTART_UTC,
-      dtendUtc: DTEND_UTC,
-      summary: EVENT_TITLE,
-      location: EVENT_LOC,
-      description: EVENT_DESC,
+      dtstartUtc: calendarEvent.start,
+      dtendUtc: calendarEvent.end,
+      summary: calendarEvent.title,
+      location: calendarEvent.location,
+      description: calendarEvent.description,
       url: `${BASE_HTTP}/`,
     }),
     'END:VCALENDAR',

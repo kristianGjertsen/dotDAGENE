@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { fillEventPlaceholders } from '../lib/event';
 import routes from '../routes.json';
 
 // Keep metadata in sync when React Router navigates without a document load.
@@ -17,14 +18,15 @@ export function RouteSeo() {
     }
 
     const url = new URL(route.path, 'https://dotdagene.no').href;
+    const description = fillEventPlaceholders(route.description);
     document.title = route.title;
     for (const [selector, content] of [
-      ['meta[name="description"]', route.description],
+      ['meta[name="description"]', description],
       ['meta[property="og:title"]', route.title],
-      ['meta[property="og:description"]', route.description],
+      ['meta[property="og:description"]', description],
       ['meta[property="og:url"]', url],
       ['meta[name="twitter:title"]', route.title],
-      ['meta[name="twitter:description"]', route.description],
+      ['meta[name="twitter:description"]', description],
     ]) {
       document.head.querySelector(selector)?.setAttribute('content', content);
     }

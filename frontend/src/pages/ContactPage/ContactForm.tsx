@@ -139,7 +139,7 @@ export const ContactForm = () => {
               htmlFor="melding"
               className="text-xl text-white"
             >
-              Melding <span className="text-red-500">*</span>
+              Melding (valgfritt)
             </label>
             <textarea
               id="melding"
@@ -148,7 +148,7 @@ export const ContactForm = () => {
               onChange={handleInputChange}
               rows={2}
               placeholder="Fortell oss om deres interesse for dotDAGENE, hvilke studenter dere ønsker å møte, eller andre spørsmål..."
-              className="min-h-40 resize-vertical w-full border-3 border-black bg-white px-3 py-3 text-lg text-black placeholder:text-gray-500"
+              className="min-h-40 resize-y w-full border-3 border-black bg-white px-3 py-3 text-lg text-black placeholder:text-gray-500"
             />
           </div>
 

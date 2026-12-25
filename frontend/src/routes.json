@@ -5,7 +5,7 @@
     "priority": 1.0,
     "changefreq": "weekly",
     "title": "dotDAGENE",
-    "description": "Møt IT-bedrifter på dotDAGENE, karrieredagen for informatikkstudenter ved NTNU. 9. februar 2027 i Realfagbygget på Gløshaugen i Trondheim."
+    "description": "Møt IT-bedrifter på dotDAGENE, karrieredagen for informatikkstudenter ved NTNU. {{date}} i {{building}} på {{campus}} i {{city}}."
   },
   {
     "path": "/kontakt",

@@ -9,6 +9,7 @@ import {
   type ContactResponse,
   type EmailClient,
 } from './api/contact';
+import { fillEventPlaceholders } from './src/lib/event';
 
 function createDevContactResponse(res: ServerResponse): ContactResponse {
   return {
@@ -90,11 +91,19 @@ function localContactApiPlugin() {
   };
 }
 
+function eventPlaceholdersPlugin() {
+  return {
+    name: 'event-placeholders',
+    transformIndexHtml: fillEventPlaceholders,
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     localContactApiPlugin(),
+    eventPlaceholdersPlugin(),
   ],
 });

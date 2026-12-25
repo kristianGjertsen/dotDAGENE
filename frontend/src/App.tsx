@@ -39,9 +39,10 @@ const ScrollManager = () => {
 
   useEffect(() => {
     if (!location.hash) {
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
-  }, [location.hash, location.pathname, location.search]);
+    // location.key endres ved hvert klikk, også på lenken til siden man er på.
+  }, [location.hash, location.key]);
 
   return null;
 };

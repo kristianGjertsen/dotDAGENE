@@ -1,3 +1,4 @@
+import { event } from '../../../lib/event';
 import { MaskedStroke } from "../MaskedStroke";
 
 export const BannerBig = () => {
@@ -87,7 +88,7 @@ export const BannerBig = () => {
           </text>
 
           <text x="520" y="180" fontSize="30.1" fontWeight="bold" fill="#000">
-            <tspan fill="#000000">9. februar</tspan>
+            <tspan fill="#000000">{event.dayAndMonth}</tspan>
           </text>
         </g>
       </svg>
