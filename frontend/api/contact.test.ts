@@ -188,3 +188,69 @@ test('returnerer 500 hvis e-postleverandoren feiler', async () => {
   assert.equal(res.statusCode, 500);
   assert.deepEqual(res.body, { error: 'Internal error' });
 });
+
+for (const [name, change, error] of [
+  ['utfylt robotfelle', { ekstra_info: 'spam' }, 'Innsendingen ble avvist'],
+  [
+    'for lang melding',
+    { melding: 'a'.repeat(4001) },
+    'Et av feltene er for langt',
+  ],
+  [
+    'lenke i navn',
+    { kontaktperson: 'Vinn på https://spam.no' },
+    'Navn kan ikke inneholde lenker',
+  ],
+  ['felt som ikke er tekst', { epost: ['a@b.no'] }, 'Mangler felt'],
+] as const) {
+  test(`avviser ${name} uten å sende e-post`, async () => {
+    const { client, sent } = createMockClient();
+    const res = createResponse();
+
+    await createContactHandler(client)(
+      { method: 'POST', body: { ...validPayload, ...change } },
+      res,
+    );
+
+    assert.equal(res.statusCode, 400);
+    assert.deepEqual(res.body, { error });
+    assert.equal(sent.length, 0);
+  });
+}
+
+test('godtar tom melding og gjentar aldri meldingen i kvitteringen', async () => {
+  const { client, sent } = createMockClient();
+  const handler = createContactHandler(client);
+
+  await handler(
+    { method: 'POST', body: { ...validPayload, melding: '' } },
+    createResponse(),
+  );
+  await handler({ method: 'POST', body: validPayload }, createResponse());
+
+  assert.equal(sent.length, 4);
+  assert.match(sent[2].text, /mer om stands/);
+  assert.doesNotMatch(sent[3].text, /mer om stands/);
+});
+
+test('stopper den sjette innsendingen fra samme IP, og åpner igjen etter ti minutter', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const { client, sent } = createMockClient();
+  const handler = createContactHandler(client);
+  const submit = async (ip: string) => {
+    const res = createResponse();
+    await handler(
+      { method: 'POST', headers: { 'x-real-ip': ip }, body: validPayload },
+      res,
+    );
+    return res.statusCode;
+  };
+
+  for (let i = 0; i < 5; i += 1) assert.equal(await submit('192.0.2.1'), 200);
+  assert.equal(await submit('192.0.2.1'), 429);
+  assert.equal(sent.length, 10);
+  assert.equal(await submit('192.0.2.2'), 200);
+
+  t.mock.timers.tick(10 * 60 * 1000);
+  assert.equal(await submit('192.0.2.1'), 200);
+});

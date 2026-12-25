@@ -8,6 +8,7 @@ import {
 import { FaqPage } from './pages/FaqPage/FaqPage';
 import { HomePage } from './pages/HomePage/HomePage';
 import { AboutUsPage } from './pages/AboutUsPage/AboutUsPage';
+import { logoPage } from './pages/LogoPage/LogoPage';
 import { ContactPage } from './pages/ContactPage/ContactPage';
 import { PreviousDotdagenePage } from './pages/PreviousDotdagenePage/PreviousDotdagenePage';
 import { NotFoundPage } from './pages/NotFoundPage/NotFoundPage';
@@ -26,6 +27,7 @@ const routeComponents: Record<string, JSX.Element> = {
   '/forrige-dotdagene': <PreviousDotdagenePage />,
   '/faq': <FaqPage />,
   '/om': <AboutUsPage />,
+  '/logo': <LogoPage />,
 };
 
 const ScrollManager = () => {
