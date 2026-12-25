@@ -1,18 +1,17 @@
-import { useRef, type ReactNode } from 'react';
-import type { IconHandle } from '@animateicons/react';
-import {
-  CalendarDays,
-  Instagram,
-  Linkedin,
-  Mail,
-  MapPinIcon,
-} from '@animateicons/react/lucide';
+import type { ReactNode } from 'react';
 import AnimatedLogo from './AnimatedLogo';
+import {
+  CalendarIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  MailIcon,
+  MapPinIcon,
+} from './FooterIcons';
 import { FooterPattern } from './FooterPattern';
 
 const socialLinks = [
-  { href: 'https://www.instagram.com/dotdagene/', icon: Instagram },
-  { href: 'https://www.linkedin.com/company/dotdagene/', icon: Linkedin },
+  { href: 'https://www.instagram.com/dotdagene/', icon: InstagramIcon },
+  { href: 'https://www.linkedin.com/company/dotdagene/', icon: LinkedinIcon },
 ];
 
 const ContactItem = ({
@@ -21,20 +20,14 @@ const ContactItem = ({
   external = false,
   children,
 }: {
-  icon: typeof Mail;
+  icon: typeof MailIcon;
   href?: string;
   external?: boolean;
   children: ReactNode;
 }) => {
-  const iconRef = useRef<IconHandle>(null);
-
   return (
-    <div
-      className="flex w-full max-w-[220px] flex-col items-center"
-      onMouseEnter={() => iconRef.current?.startAnimation()}
-      onMouseLeave={() => iconRef.current?.stopAnimation()}
-    >
-      <Icon ref={iconRef} size={35} className="text-tertiary h-8 w-8 shrink-0 mb-2" />
+    <div className="footer-icon-trigger flex w-full max-w-[220px] flex-col items-center">
+      <Icon size={35} className="text-tertiary h-8 w-8 shrink-0 mb-2" />
       {href ? (
         <a
           href={href}
@@ -66,7 +59,7 @@ export const Footer = () => (
           <h2 className="text-lg md:text-2xl">Følg oss</h2>
           <div className="flex w-full gap-4">
             {socialLinks.map(({ href, icon: Icon }) => (
-              <a key={href} href={href} target="_blank" rel="noreferrer">
+              <a key={href} href={href} target="_blank" rel="noreferrer" className="footer-icon-trigger">
                 <Icon size={35} />
               </a>
             ))}
@@ -75,13 +68,13 @@ export const Footer = () => (
       </div>
 
       <section className="flex flex-col items-center justify-center gap-5 text-center text-gray-100 md:flex-row md:items-stretch md:gap-20">
-        <ContactItem icon={Mail} href="mailto:kontakt@dotdagene.no">
+        <ContactItem icon={MailIcon} href="mailto:kontakt@dotdagene.no">
           kontakt@dotdagene.no
         </ContactItem>
         <ContactItem icon={MapPinIcon} href="https://link.mazemap.com/aev0cjsq" external>
           Realfagbygget U1 NTNU Gløshaugen, Trondheim
         </ContactItem>
-        <ContactItem icon={CalendarDays}>9. februar 2027</ContactItem>
+        <ContactItem icon={CalendarIcon}>9. februar 2027</ContactItem>
       </section>
 
       <p className="w-full pt-2 text-center text-gray-100">© 2026 dotDAGENE</p>
