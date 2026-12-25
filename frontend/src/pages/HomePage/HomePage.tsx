@@ -3,13 +3,11 @@ import { useLocation } from 'react-router-dom';
 import {
   BuildingOffice2Icon,
   ClockIcon,
- // SparklesIcon,
   UserGroupIcon,
 } from '@heroicons/react/20/solid';
 
 import { Footer } from '../../components/PageSections/Footer/Footer';
 import { Header } from '../../components/PageSections/Header/Header';
-//import { Info } from '../../components/Elements/Info';
 import { InfoWithButton } from '../../components/Elements/InfoWithButton';
 import { Button } from '../../components/Elements/Button';
 import { BannerBig, BannerSmall, CalendarButton, Countdown } from '.';
@@ -154,28 +152,6 @@ export const HomePage = () => {
                 title="Standkart for dotDAGENE 2027"
                 description="Hover eller trykk på standene for å se hvem som står hvor."
               />
-
-              { /* 
-              <div className="flex w-full">
-                <Info
-                  title="Kveldsarrangement"
-                  color="white"
-                  backImg="white"
-                  icon={SparklesIcon}
-                >
-                  <div className="flex w-full items-center justify-center">
-                    <p className="w-[80%]">
-                      Etter en dag fylt med stands og faglige samtaler inviterer
-                      vi til et sosialt kveldsarrangement. Her får studenter og
-                      bedrifter mulighet til å møtes i en mer uformell setting,
-                      fortsette samtalene fra dagen og bygge relasjoner
-                    </p>
-                  </div>
-                </Info>
-              </div>
-              */}
-
-
             </section>
           </div>
         </section>

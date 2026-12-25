@@ -37,21 +37,17 @@ export const FaqPage = () => {
         <section className="px-8 py-16">
           <section className="mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
             <div>
-              <p className="text-sm font-semibold tracking-[0.4em] text-gray-600">
-                OFTE STILTE SPØRSMÅL
-              </p>
-              <h1 className="mt-4 text-4xl font-medium md:text-5xl">
+              <h1 className="text-4xl font-medium md:text-5xl">
                 Alt du lurer på om karrieredagene
               </h1>
               <p className="mt-4 text-lg text-gray-700">
                 Vi har samlet spørsmålene vi oftest får fra studenter og
-                bedrifter. Ta gjerne kontakt dersom du ikke finner svaret.
+                bedrifter.
+              </p>
+               <p className=" text-lg text-gray-700">
+                 Ta gjerne kontakt dersom du ikke finner svaret.
               </p>
             </div>
-
-            <p className="mt-2 pt-5 font-semibold tracking-[0.2em] text-gray-700 uppercase">
-              Velg målgruppe
-            </p>
 
             <ToggleSlider
               ariaLabel="Velg målgruppe"

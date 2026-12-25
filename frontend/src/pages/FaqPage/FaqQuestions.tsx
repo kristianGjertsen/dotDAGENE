@@ -46,7 +46,7 @@ export const faqsForCompanies: FaqItem[] = [
     question: 'Hvordan booker vi stand?',
     answer: (
       <>
-        Bedrifter må melde interesse via{' '}
+        Bedrifter kan melde interesse via{' '}
         <a href="/kontakt" className={contactLinkClasses}>
           interesseskjemaet
         </a>{' '}

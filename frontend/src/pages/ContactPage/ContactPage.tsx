@@ -19,10 +19,7 @@ export const ContactPage = () => {
       <AppLayout>
         <section className="px-6 py-16 sm:px-12 lg:px-20">
           <div className="mx-auto max-w-4xl text-center">
-            <p className="text-sm font-semibold tracking-[0.4em] text-gray-600">
-              KONTAKT OSS
-            </p>
-            <h1 className="mt-4 text-4xl font-medium md:text-5xl">
+            <h1 className="text-4xl font-medium md:text-5xl">
               Meld interesse for dotDAGENE
             </h1>
             <p className="mt-4 text-lg text-gray-700">

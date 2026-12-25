@@ -12,10 +12,7 @@ export const PreviousDotdagenePage = () => {
         <section className="px-6 pt-20 pb-28 sm:px-12 lg:px-20">
           <section className="mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
             <div>
-              <p className="text-sm font-semibold tracking-[0.4em] text-gray-600">
-                FORRIGE DOTDAGENE
-              </p>
-              <h1 className="mt-4 text-4xl font-medium md:text-5xl">
+              <h1 className="text-4xl font-medium md:text-5xl">
                 Et tilbakeblikk på forrige arrangement
               </h1>
               

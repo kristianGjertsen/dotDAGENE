@@ -15,9 +15,6 @@ export const AboutUsPage = () => {
 
             <div className="space-y-6">
 
-              <p className="text-sm font-semibold tracking-[0.4em] text-gray-600">
-                OM OSS
-              </p>
               <h1 className="text-4xl font-semibold md:text-5xl">
                 Karrieredager skreddersydd for IT-studenter
               </h1>
