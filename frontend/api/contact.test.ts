@@ -86,11 +86,14 @@ for (const failOn of [1, 2, undefined]) {
     const res = createResponse();
     await handler({ method: 'POST', body: validPayload }, res);
 
-    assert.equal(requests, failOn ?? 2);
-    assert.equal(res.statusCode, failOn ? 500 : 200);
+    // Bare den interne e-posten er avgjørende. Feiler kvitteringen, er
+    // henvendelsen likevel levert.
+    const notDelivered = failOn === 1;
+    assert.equal(requests, notDelivered ? 1 : 2);
+    assert.equal(res.statusCode, notDelivered ? 500 : 200);
     assert.deepEqual(
       res.body,
-      failOn ? { error: 'Internal error' } : { ok: true },
+      notDelivered ? { error: 'Internal error' } : { ok: true },
     );
   });
 }

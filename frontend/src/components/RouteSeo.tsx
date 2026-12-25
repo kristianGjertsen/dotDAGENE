@@ -8,7 +8,13 @@ export function RouteSeo() {
 
   useEffect(() => {
     const route = routes.find(({ path }) => path === (pathname.replace(/\/+$/, '') || '/'));
-    if (!route) return;
+    document.head
+      .querySelector('meta[name="robots"]')
+      ?.setAttribute('content', route ? 'index, follow' : 'noindex');
+    if (!route) {
+      document.title = 'Siden finnes ikke | dotDAGENE';
+      return;
+    }
 
     const url = new URL(route.path, 'https://dotdagene.no').href;
     document.title = route.title;

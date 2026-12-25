@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
 import {
   BuildingOffice2Icon,
   ClockIcon,
@@ -15,8 +14,6 @@ import { AppLayout } from '../../components/Layout/AppLayout';
 import StandMap from './StandMap/StandMap';
 
 export const HomePage = () => {
-  const location = useLocation();
-
   useEffect(() => {
     const previousOverflowX = document.body.style.overflowX;
     document.body.style.overflowX = 'hidden';
@@ -26,37 +23,15 @@ export const HomePage = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (!location.hash) {
-      return;
-    }
-
-    const hash = location.hash.replace('#', '');
-
-    const element = document.getElementById(hash);
-
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}${window.location.search}`,
-      );
-    }
-  }, [location]);
-
   return (
     <>
       <Header />
       <AppLayout>
         <h1 className="sr-only">dotDAGENE – karrieredager på NTNU</h1>
-        <div className="my-10 px-3 text-center">
-          
-        </div>
-        <div className="relative left-1/2 block w-screen -translate-x-1/2 md:hidden">
+        <div className="relative left-1/2 mt-20 block w-screen -translate-x-1/2 md:hidden">
           <BannerSmall />
         </div>
-        <div className="relative left-1/2 hidden w-screen -translate-x-1/2 md:block">
+        <div className="relative left-1/2 mt-20 hidden w-screen -translate-x-1/2 md:block">
           <BannerBig />
         </div>
 

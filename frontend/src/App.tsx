@@ -10,6 +10,7 @@ import { HomePage } from './pages/HomePage/HomePage';
 import { AboutUsPage } from './pages/AboutUsPage/AboutUsPage';
 import { ContactPage } from './pages/ContactPage/ContactPage';
 import { PreviousDotdagenePage } from './pages/PreviousDotdagenePage/PreviousDotdagenePage';
+import { NotFoundPage } from './pages/NotFoundPage/NotFoundPage';
 import routeManifest from './routes.json';
 import { RouteSeo } from './components/RouteSeo';
 
@@ -61,6 +62,7 @@ export function App() {
 
           return <Route key={path} path={path} element={element} />;
         })}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Router>
   );

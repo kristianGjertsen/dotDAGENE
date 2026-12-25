@@ -159,7 +159,14 @@ export function createContactHandler(
       );
 
       await emailClient.send(emails[0]);
-      await emailClient.send(emails[1]);
+
+      // Henvendelsen er levert. En feil i kvitteringen skal ikke få avsender til
+      // å tro at den ikke kom fram.
+      try {
+        await emailClient.send(emails[1]);
+      } catch (err) {
+        console.error('contact-api: kvittering kunne ikke sendes:', err);
+      }
 
       return res.status(200).json({ ok: true });
     } catch (err) {

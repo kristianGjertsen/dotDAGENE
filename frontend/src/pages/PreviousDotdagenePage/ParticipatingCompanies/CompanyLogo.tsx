@@ -8,7 +8,6 @@ type CompanyLogoProps = {
     scaleDesktop?: number;
     frameClassName?: string;
     imageClassName?: string;
-    clip?: boolean;
 };
 
 const getScale = (scale: number | undefined, fallback = 1) =>
@@ -32,10 +31,9 @@ export const CompanyLogo = ({
     scaleDesktop,
     frameClassName = "",
     imageClassName = "",
-    clip = false,
 }: CompanyLogoProps) => (
     <div
-        className={`flex min-h-0 w-full items-center justify-center ${clip ? "overflow-hidden" : "overflow-visible"} ${frameClassName}`}
+        className={`flex min-h-0 w-full items-center justify-center overflow-visible ${frameClassName}`}
     >
         <img
             src={src}
